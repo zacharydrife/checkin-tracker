@@ -1,11 +1,34 @@
 import { useState } from 'react';
-import { BANNER_TEXT } from './config';
+import { BANNER_TEXT, SITE_URL, WRITEUP_URL } from './config';
 import { useStore } from './data';
 import { ClientApp } from './components/client/ClientApp';
 import { ProviderPortal } from './components/provider/ProviderPortal';
 import { useTheme } from './hooks/useTheme';
+import { Icon } from './components/Icon';
 
 type Side = 'client' | 'provider';
+
+/** True when the demo is shown inside the site's iframe, where Home and Back aren't needed. */
+const embedded = (() => {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+})();
+
+/**
+ * Close this tab (the site opens the demo in a new one). Browsers only allow that for tabs
+ * opened from a link or script; otherwise go back a page, or to the write-up if there's none.
+ */
+function leaveDemo() {
+  window.close();
+  setTimeout(() => {
+    if (window.closed) return;
+    if (window.history.length > 1 && document.referrer.startsWith(SITE_URL)) window.history.back();
+    else window.location.href = WRITEUP_URL;
+  }, 150);
+}
 
 export default function App() {
   const store = useStore();
@@ -26,8 +49,20 @@ export default function App() {
         {BANNER_TEXT}
       </div>
       <div className="demo-bar no-print">
-        <div className="product">
-          Check-in Tracker <span className="faint">proof of concept</span>
+        <div className="demo-left">
+          {!embedded && (
+            <div className="demo-nav">
+              <button className="btn secondary small" onClick={leaveDemo} title="Close the demo and return to the site">
+                <Icon name="back" size={16} /> Back
+              </button>
+              <a className="btn secondary small" href={SITE_URL} title="zacharyrife.com home page">
+                <Icon name="home" size={16} /> Home
+              </a>
+            </div>
+          )}
+          <div className="product">
+            Check-in Tracker <span className="faint">proof of concept</span>
+          </div>
         </div>
         <div className="seg" role="group" aria-label="Show">
           {(['client', 'provider'] as const).map((s) => (

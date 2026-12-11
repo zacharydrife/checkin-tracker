@@ -131,6 +131,10 @@ export const CRISIS_MESSAGE =
 export const PRICE_PER_ACTIVE_KEY = 10;
 export const CURRENCY = 'USD';
 
+/** Where the demo's Home and Back buttons lead. */
+export const SITE_URL = 'https://zacharyrife.com/';
+export const WRITEUP_URL = 'https://zacharyrife.com/research/checkin-tracker/';
+
 export const BANNER_TEXT = 'Demo. Fictional data only. Do not enter real client information.';
 
 export const DISCLOSURE_POINTS: readonly string[] = [
