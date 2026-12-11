@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use or refer to this software, please cite it as below."
+type: software
+title: "Check-in Tracker: A Between-Session Daily Check-in Prototype for Counselors"
+version: 0.1.0
+date-released: 2026-12-10
+authors:
+  - family-names: Rife
+    given-names: Zachary D.
+    orcid: "https://orcid.org/0009-0002-1156-7064"
+repository-code: "https://github.com/zacharydrife/checkin-tracker"
+url: "https://zacharyrife.com/research/checkin-tracker/"
+abstract: >-
+  A browser-only proof of concept for daily check-ins between counseling
+  sessions. Clients rate symptoms on a 0 to 4 scale grouped by DSM-5-TR
+  domain and may add a note; counselors review counts against related
+  criteria, charts, and a word-for-word narrative log. The software does not
+  interpret entries or suggest diagnoses. Fictional data only.
+keywords:
+  - counseling
+  - measurement-based care
+  - ecological momentary assessment
+  - DSM-5-TR
+  - mental health
