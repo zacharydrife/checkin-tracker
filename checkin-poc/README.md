@@ -23,7 +23,7 @@ In the provider portal, each record's **Summary** shows a table of every item wi
 What this is and is not:
 
 - **Counts, not conclusions.** The software never marks a criterion as met and never suggests a diagnosis. The threshold (`REFERENCE_THRESHOLD`) and window (`REFERENCE_WINDOW_DAYS`) are disclosed counting rules in `src/config.ts`, not clinical cutoffs.
-- **Not a validated instrument.** Several prompts are adapted from the PHQ-9 (Kroenke et al., 2001) and the GAD-7 (Spitzer et al., 2006), both free to use without permission:
+- **Not a validated instrument.** Several prompts are adapted from the PHQ-9 (Kroenke et al., 2001) and the GAD-7 (Spitzer et al., 2006):
 
   | Item (`id`) | Prompt | Closest standard item | Relation |
   |---|---|---|---|
