@@ -6,9 +6,21 @@ export const SCALE_VERSION = 2;
 
 /*
  * Check-in items, grouped by the DSM-5-TR symptom domain each relates to.
- * Wording is original to this demo. It is not the DSM-5-TR Cross-Cutting Symptom
- * Measure, the PHQ-9, or the GAD-7, and it has not been validated. `dsmRef` is a
- * short pointer for the clinician, not quoted criteria text.
+ *
+ * Several prompts are adapted from published instruments (see SOURCES below):
+ *   anxious        GAD-7 item 1, word for word
+ *   irritable      close paraphrase of GAD-7 item 6
+ *   anhedonia      close paraphrase of PHQ-9 item 1
+ *   depressedMood  close paraphrase of PHQ-9 item 2
+ *   sleepProblems  close paraphrase of PHQ-9 item 3
+ *   lowEnergy      close paraphrase of PHQ-9 item 4
+ *   concentration  opens like PHQ-9 item 7 ("Trouble concentrating")
+ * `worry` and `appetite` cover the same symptoms as GAD-7 item 2 and PHQ-9 item 5
+ * but are worded independently. The remaining items are written for this demo.
+ * The 0-4 anchor labels are those of the DSM-5-TR Level 1 Cross-Cutting Symptom
+ * Measure. The item set as a whole is not that measure, the PHQ-9, or the GAD-7,
+ * and it has not been validated. No total score is computed. `dsmRef` is a short
+ * pointer for the clinician, not quoted criteria text.
  */
 
 export type DomainId = 'mood' | 'anxiety' | 'activation' | 'sleep';
@@ -28,7 +40,7 @@ export const SEVERITY_ANCHORS = ['None', 'Slight', 'Mild', 'Moderate', 'Severe']
  * 2 = Mild. A disclosed counting rule, not a clinical cutoff.
  */
 export const REFERENCE_THRESHOLD = 2;
-/** Window for the "recent days" count, matching the common two-week duration in DSM-5-TR criteria. */
+/** Window for the "recent days" count, matching the common two-week duration in DSM-5-TR criteria (American Psychiatric Association, 2022). */
 export const REFERENCE_WINDOW_DAYS = 14;
 
 export type ScoredItemId =
@@ -107,6 +119,40 @@ export const BINARY_ITEMS: readonly { id: BinaryItemId; label: string; prompt: s
 
 export const DSM_NOTE =
   'Self-reported daily ratings, shown as entered with counts and averages. DSM-5-TR references point to related criteria for the clinician. The software does not assess whether any criterion is met and does not suggest a diagnosis.';
+
+/** Shown with DSM_NOTE (record summary and print report): where item wording and anchors come from. */
+export const ITEM_SOURCE_NOTE =
+  "Some item wording is adapted from the PHQ-9 (items 1 to 4 and 7; Kroenke et al., 2001) and the GAD-7 (items 1 and 6; Spitzer et al., 2006). The 0 to 4 anchor labels follow the DSM-5-TR Level 1 Cross-Cutting Symptom Measure (American Psychiatric Association, 2022). Items are rated daily on that 0 to 4 scale, not over two weeks on the PHQ-9 and GAD-7's 0 to 3 scale, so no PHQ-9 or GAD-7 total is computed and their cutoffs do not apply.";
+
+/** APA 7 references for every source the app draws on. `italic` is set in italics. */
+export interface Reference {
+  before: string;
+  italic: string;
+  after: string;
+  url: string;
+}
+
+export const SOURCES: readonly Reference[] = [
+  {
+    before: 'American Psychiatric Association. (2022). ',
+    italic: 'Diagnostic and statistical manual of mental disorders',
+    after: ' (5th ed., text rev.). ',
+    url: 'https://doi.org/10.1176/appi.books.9780890425787',
+  },
+  {
+    before: 'Kroenke, K., Spitzer, R. L., & Williams, J. B. W. (2001). The PHQ-9: Validity of a brief depression severity measure. ',
+    italic: 'Journal of General Internal Medicine, 16',
+    after: '(9), 606–613. ',
+    url: 'https://doi.org/10.1046/j.1525-1497.2001.016009606.x',
+  },
+  {
+    before:
+      'Spitzer, R. L., Kroenke, K., Williams, J. B. W., & Löwe, B. (2006). A brief measure for assessing generalized anxiety disorder: The GAD-7. ',
+    italic: 'Archives of Internal Medicine, 166',
+    after: '(10), 1092–1097. ',
+    url: 'https://doi.org/10.1001/archinte.166.10.1092',
+  },
+];
 
 export const NARRATIVE_ITEM = {
   prompt: 'What happened today?',

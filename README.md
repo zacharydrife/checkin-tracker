@@ -44,7 +44,7 @@ A week is a long time to remember. By the next appointment, the client is recons
   <img alt="A record's summary: days with a check-in, and a table of each item beside its related DSM-5-TR criteria with average and days rated Mild or higher." src="docs/readme/provider-dsm-table-light.png" width="100%">
 </picture>
 
-**Each record's summary** lays every item beside its related DSM-5-TR criteria (for example, depressed mood beside MDD A1) with the average and the number of days rated Mild or higher, over the selected range and over the last 14 days. That maps directly onto the "nearly every day" and "at least two weeks" language clinicians already use, so the data can support a clinician-led evaluation.
+**Each record's summary** lays every item beside its related DSM-5-TR criteria (for example, depressed mood beside MDD A1) with the average and the number of days rated Mild or higher, over the selected range and over the last 14 days. That maps directly onto the "nearly every day" and "at least two weeks" language of DSM-5-TR criteria (American Psychiatric Association, 2022), so the data can support a clinician-led evaluation.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/provider-charts-dark.png">
@@ -82,7 +82,7 @@ These are design rules, enforced in code and covered by tests:
 - **It never rewrites a client's words.** Notes are shown word for word, never summarized or shortened.
 - **It never marks a criterion as met.** DSM-5-TR references point the clinician to related criteria; the judgment stays with the clinician.
 - **It does not ask about suicidal thoughts directly.** Entries are not reviewed the moment they are submitted, so the app does not ask a question nobody is there to answer. If a note contains a phrase from a configurable list, the entry is saved, flagged for the counselor, and the client sees crisis resources immediately.
-- **It does not claim to be a validated measure.** The item wording is original. It is not the DSM-5-TR Cross-Cutting Symptom Measure, the PHQ-9, or the GAD-7.
+- **It does not claim to be a validated measure.** Several item prompts are adapted from two free-to-use screening instruments. "Feeling nervous, anxious, or on edge" is GAD-7 item 1 word for word, and irritability closely follows GAD-7 item 6 (Spitzer et al., 2006). Loss of interest, depressed mood, sleep problems, and low energy closely follow PHQ-9 items 1 to 4, and concentration opens like PHQ-9 item 7 (Kroenke et al., 2001). Worry and appetite cover the same symptoms as GAD-7 item 2 and PHQ-9 item 5 in different words; the other items were written for this demo. The 0 to 4 labels (None to Severe) follow the DSM-5-TR Level 1 Cross-Cutting Symptom Measure (American Psychiatric Association, 2022). The item set as a whole is none of these measures and has not been validated. Items are rated daily from 0 to 4, while the PHQ-9 and GAD-7 cover two weeks on a 0 to 3 scale. The app computes no total score, and PHQ-9 or GAD-7 cutoffs do not apply to its numbers.
 
 ## Under the hood
 
@@ -102,6 +102,14 @@ npm test        # tests
 ```
 
 A production version would need real authentication, encrypted server-side storage, audit logs, signed agreements (including a BAA), a clinically reviewed crisis protocol, and psychometric validation of the items. The full list is in [`checkin-poc/README.md`](checkin-poc/README.md).
+
+## References
+
+American Psychiatric Association. (2022). *Diagnostic and statistical manual of mental disorders* (5th ed., text rev.). https://doi.org/10.1176/appi.books.9780890425787
+
+Kroenke, K., Spitzer, R. L., & Williams, J. B. W. (2001). The PHQ-9: Validity of a brief depression severity measure. *Journal of General Internal Medicine, 16*(9), 606–613. https://doi.org/10.1046/j.1525-1497.2001.016009606.x
+
+Spitzer, R. L., Kroenke, K., Williams, J. B. W., & Löwe, B. (2006). A brief measure for assessing generalized anxiety disorder: The GAD-7. *Archives of Internal Medicine, 166*(10), 1092–1097. https://doi.org/10.1001/archinte.166.10.1092
 
 ---
 

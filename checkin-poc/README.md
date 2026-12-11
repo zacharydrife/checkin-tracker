@@ -8,7 +8,7 @@ The software never interprets what clients enter. There is no sentiment analysis
 
 ## The check-in and DSM-5-TR
 
-The daily check-in asks about symptoms grouped by DSM-5-TR domain, so a clinician can line the data up against the criteria during an evaluation:
+The daily check-in asks about symptoms grouped by DSM-5-TR domain (American Psychiatric Association, 2022), so a clinician can line the data up against the criteria during an evaluation:
 
 | Domain | Items (0 None, 1 Slight, 2 Mild, 3 Moderate, 4 Severe) | Related criteria |
 |---|---|---|
@@ -18,12 +18,27 @@ The daily check-in asks about symptoms grouped by DSM-5-TR domain, so a clinicia
 | Sleep | Sleep problems (0 to 4); hours slept | MDD A4; GAD C6; insomnia disorder A; manic episode B2 |
 | Yes/no | Alcohol or drug use; coping skill used | Substance-related disorders; (treatment data) |
 
-In the provider portal, each record's **Summary** shows a table of every item with its related criteria, the average, and the number of days rated **Mild (2) or higher**, both over the selected range and over the last 14 days. These line up with the "nearly every day" and "two weeks" wording common in DSM-5-TR criteria.
+In the provider portal, each record's **Summary** shows a table of every item with its related criteria, the average, and the number of days rated **Mild (2) or higher**, both over the selected range and over the last 14 days. These line up with the "nearly every day" and "two weeks" wording common in DSM-5-TR criteria (American Psychiatric Association, 2022).
 
 What this is and is not:
 
 - **Counts, not conclusions.** The software never marks a criterion as met and never suggests a diagnosis. The threshold (`REFERENCE_THRESHOLD`) and window (`REFERENCE_WINDOW_DAYS`) are disclosed counting rules in `src/config.ts`, not clinical cutoffs.
-- **Not a validated instrument.** The wording is original to this demo. It is not the DSM-5-TR Cross-Cutting Symptom Measure, the PHQ-9, or the GAD-7, and its reliability and validity are unknown. Criteria are given as short references (for example "MDD A1"); DSM-5-TR text is not reproduced.
+- **Not a validated instrument.** Several prompts are adapted from the PHQ-9 (Kroenke et al., 2001) and the GAD-7 (Spitzer et al., 2006), both free to use without permission:
+
+  | Item (`id`) | Prompt | Closest standard item | Relation |
+  |---|---|---|---|
+  | `anxious` | Feeling nervous, anxious, or on edge | GAD-7 item 1 | Word for word |
+  | `irritable` | Feeling irritable or easily angered | GAD-7 item 6 | Close paraphrase |
+  | `anhedonia` | Little interest or pleasure in things | PHQ-9 item 1 | Close paraphrase |
+  | `depressedMood` | Feeling down, sad, or hopeless | PHQ-9 item 2 | Close paraphrase |
+  | `sleepProblems` | Trouble falling asleep, staying asleep, or sleeping too much | PHQ-9 item 3 | Close paraphrase |
+  | `lowEnergy` | Tired or low on energy | PHQ-9 item 4 | Close paraphrase |
+  | `concentration` | Trouble concentrating or making decisions | PHQ-9 item 7 | Close paraphrase of the opening words |
+  | `worry` | Worry that was hard to control | GAD-7 item 2 | Same symptom, different wording |
+  | `appetite` | Eating much more or much less than usual | PHQ-9 item 5 | Same symptom, different wording |
+
+  The other items (elevated energy, hours slept, alcohol or drug use, coping skill, and the daily note) were written for this demo. The 0 to 4 anchor labels follow the DSM-5-TR Level 1 Cross-Cutting Symptom Measure (American Psychiatric Association, 2022). The item set as a whole is none of these measures, and its reliability and validity are unknown. Criteria are given as short references (for example "MDD A1"); DSM-5-TR text is not reproduced.
+- **No PHQ-9 or GAD-7 scores.** Those instruments rate how often each symptom occurred over two weeks on a 0 to 3 scale and are scored as totals with published cutoffs. Here items are rated daily from 0 to 4 for severity, some are reworded, and only a subset is used. The app computes no total score, and PHQ-9 or GAD-7 cutoffs do not apply to its counts or averages.
 - **No suicidal-ideation item, on purpose.** Entries are not read as they are submitted, so asking about suicidal thoughts every day without same-day review would ask a question nobody is there to answer. The phrase-matching crisis screen stays. Adding such an item would need a written clinical response protocol first.
 - **Scale version.** Items carry `SCALE_VERSION` (now 2). Changing wording or ranges should bump it so old and new entries are never mixed unknowingly.
 
@@ -82,8 +97,22 @@ To swap storage for a real API, write another `DataStore` implementation and cha
 - Encrypted server-side storage (in transit and at rest), key management, backups, and data retention and deletion policies
 - Audit logs of every access to and change of client data
 - Signed agreements: a Business Associate Agreement with any hosting vendor, practice terms, and a client consent and disclosure process reviewed by counsel
-- HIPAA security risk assessment, applicable state privacy and telehealth rules, and the ACA Code of Ethics standards on technology and records
+- HIPAA (Health Insurance Portability and Accountability Act of 1996) security risk assessment, applicable state privacy and telehealth rules, and the *ACA Code of Ethics* standards on technology and records (American Counseling Association, 2014)
 - A clinically reviewed crisis protocol, including what the practice commits to and does not commit to, and when entries are reviewed
 - Psychometric work before any rating is relied on: validated instruments (with licensing where needed) or a validation study of these items
-- Accessibility audit (WCAG 2.2 AA), localization, and real push notifications
+- Accessibility audit (WCAG 2.2 AA; World Wide Web Consortium, 2024), localization, and real push notifications
 - Monitoring, incident response, and breach notification procedures
+
+## References
+
+American Counseling Association. (2014). *ACA code of ethics*. https://www.counseling.org/docs/default-source/default-document-library/ethics/2014-aca-code-of-ethics.pdf
+
+American Psychiatric Association. (2022). *Diagnostic and statistical manual of mental disorders* (5th ed., text rev.). https://doi.org/10.1176/appi.books.9780890425787
+
+Health Insurance Portability and Accountability Act of 1996, Pub. L. No. 104-191, 110 Stat. 1936 (1996). https://www.congress.gov/104/plaws/publ191/PLAW-104publ191.pdf
+
+Kroenke, K., Spitzer, R. L., & Williams, J. B. W. (2001). The PHQ-9: Validity of a brief depression severity measure. *Journal of General Internal Medicine, 16*(9), 606–613. https://doi.org/10.1046/j.1525-1497.2001.016009606.x
+
+Spitzer, R. L., Kroenke, K., Williams, J. B. W., & Löwe, B. (2006). A brief measure for assessing generalized anxiety disorder: The GAD-7. *Archives of Internal Medicine, 166*(10), 1092–1097. https://doi.org/10.1001/archinte.166.10.1092
+
+World Wide Web Consortium. (2024). *Web content accessibility guidelines (WCAG) 2.2* (A. Campbell, C. Adams, R. Bradley Montgomery, M. Cooper, & A. Kirkpatrick, Eds.). https://www.w3.org/TR/WCAG22/

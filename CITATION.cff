@@ -22,3 +22,47 @@ keywords:
   - ecological momentary assessment
   - DSM-5-TR
   - mental health
+references:
+  - type: book
+    authors:
+      - name: American Psychiatric Association
+    title: "Diagnostic and Statistical Manual of Mental Disorders"
+    edition: "5th ed., text rev."
+    year: 2022
+    publisher:
+      name: American Psychiatric Association Publishing
+    doi: 10.1176/appi.books.9780890425787
+  - type: article
+    authors:
+      - family-names: Kroenke
+        given-names: Kurt
+      - family-names: Spitzer
+        given-names: Robert L.
+      - family-names: Williams
+        given-names: Janet B. W.
+    title: "The PHQ-9: Validity of a brief depression severity measure"
+    journal: Journal of General Internal Medicine
+    year: 2001
+    volume: 16
+    issue: "9"
+    start: 606
+    end: 613
+    doi: 10.1046/j.1525-1497.2001.016009606.x
+  - type: article
+    authors:
+      - family-names: Spitzer
+        given-names: Robert L.
+      - family-names: Kroenke
+        given-names: Kurt
+      - family-names: Williams
+        given-names: Janet B. W.
+      - family-names: Löwe
+        given-names: Bernd
+    title: "A brief measure for assessing generalized anxiety disorder: The GAD-7"
+    journal: Archives of Internal Medicine
+    year: 2006
+    volume: 166
+    issue: "10"
+    start: 1092
+    end: 1097
+    doi: 10.1001/archinte.166.10.1092

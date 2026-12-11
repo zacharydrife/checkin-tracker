@@ -2,10 +2,12 @@ import {
   BINARY_ITEMS,
   DOMAINS,
   DSM_NOTE,
+  ITEM_SOURCE_NOTE,
   REFERENCE_THRESHOLD,
   REFERENCE_WINDOW_DAYS,
   SCORED_ITEMS,
   SEVERITY_ANCHORS,
+  SOURCES,
 } from '../../config';
 import type { Entry } from '../../data/types';
 import { addDays } from '../../lib/dates';
@@ -105,10 +107,25 @@ export function Summary({ entries, start, end }: { entries: Entry[]; start: stri
           </tbody>
         </table>
       </div>
-      <p className="dsm-note">
-        {DSM_NOTE} Ratings run 0 to 4 ({SEVERITY_ANCHORS.join(', ')}). Counts are days with a rating of {REFERENCE_THRESHOLD} (
-        {SEVERITY_ANCHORS[REFERENCE_THRESHOLD]}) or higher, out of days answered.
-      </p>
+      <div className="dsm-note">
+        <p>
+          {DSM_NOTE} Ratings run 0 to 4 ({SEVERITY_ANCHORS.join(', ')}). Counts are days with a rating of {REFERENCE_THRESHOLD} (
+          {SEVERITY_ANCHORS[REFERENCE_THRESHOLD]}) or higher, out of days answered. {ITEM_SOURCE_NOTE}
+        </p>
+        <div className="sources">
+          <h3>Sources</h3>
+          <ul>
+            {SOURCES.map((r) => (
+              <li key={r.url}>
+                {r.before}
+                <i>{r.italic}</i>
+                {r.after}
+                <a href={r.url}>{r.url}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </>
   );
 }
