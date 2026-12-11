@@ -8,28 +8,30 @@ export function Reminder() {
   const [time, setTime] = useState(current ?? '20:00');
 
   return (
-    <div className="stack">
-      <h2>Daily reminder</h2>
+    <>
+      <h1 className="screen-title">Daily reminder</h1>
+      <p className="screen-lede">{current ? `Daily reminder set for ${current}` : 'No reminder set.'}</p>
       <label className="field">
-        <span>Reminder time</span>
-        <input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+        <span className="field-label">Remind me at</span>
+        <input type="time" value={time} onChange={(e) => setTime(e.target.value)} style={{ fontSize: 'var(--t-xl)' }} />
       </label>
-      <div className="row">
-        <button className="btn" disabled={!time} onClick={() => store.setReminder(time)}>
+      <div className="month-card">
+        <p className="faint small">The reminder will say</p>
+        <p style={{ fontWeight: 700, marginTop: '0.2rem' }}>{REMINDER_TEXT}</p>
+      </div>
+      <div className="screen-actions">
+        <button className="btn block" disabled={!time} onClick={() => store.setReminder(time)}>
           Save reminder
         </button>
         {current && (
-          <button className="btn ghost" onClick={() => store.setReminder(null)}>
-            Turn off
+          <button className="btn secondary block" onClick={() => store.setReminder(null)}>
+            Turn off reminder
           </button>
         )}
+        <p className="faint small" style={{ textAlign: 'center' }}>
+          Demo: the time is saved, but no notification is sent.
+        </p>
       </div>
-      {current ? <p className="ok">Daily reminder set for {current}</p> : <p className="muted">No reminder set.</p>}
-      <div className="card small">
-        <div className="muted">Reminder text</div>
-        <div>{REMINDER_TEXT}</div>
-      </div>
-      <p className="muted small">Demo: the time is stored, but no notification is sent.</p>
-    </div>
+    </>
   );
 }

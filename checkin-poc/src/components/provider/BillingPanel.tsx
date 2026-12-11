@@ -2,7 +2,7 @@ import { CURRENCY, PRICE_PER_ACTIVE_KEY } from '../../config';
 import { useStore } from '../../data';
 import { billableRecordIds, monthlyBill } from '../../lib/billing';
 import { formatMonth, monthKeyOf, toDateKey } from '../../lib/dates';
-import { maskRecordId } from '../../lib/keys';
+import { RecordName } from '../RecordName';
 
 const money = (n: number) => n.toLocaleString(undefined, { style: 'currency', currency: CURRENCY });
 
@@ -14,31 +14,38 @@ export function BillingPanel() {
   const ids = billableRecordIds(keys, month);
 
   return (
-    <section className="card stack">
-      <h2 style={{ margin: 0 }}>Billing: {formatMonth(month)}</h2>
-      <div className="stats">
-        <div className="card stat">
-          <div className="v">{bill.count}</div>
-          <div className="l">Active keys this month</div>
-        </div>
-        <div className="card stat">
-          <div className="v">{money(bill.pricePerKey)}</div>
-          <div className="l">Per key (placeholder)</div>
-        </div>
-        <div className="card stat">
-          <div className="v">{money(bill.total)}</div>
-          <div className="l">Monthly total</div>
+    <>
+      <div className="work-head">
+        <div>
+          <h1>Billing</h1>
+          <p className="sub">{formatMonth(month)}, to date</p>
         </div>
       </div>
-      <p className="muted small" style={{ margin: 0 }}>
-        A key counts if it was redeemed and not revoked at any point this month. Reissued keys for the same record count
-        once.
-      </p>
-      {ids.length > 0 && (
-        <p className="small mono" style={{ margin: 0 }}>
-          {ids.map(maskRecordId).join(' · ')}
+      <div className="sheet sheet-pad statement">
+        <div className="statement-line">
+          <span className="what">Active keys this month</span>
+          <span className="amt">{bill.count}</span>
+        </div>
+        <div className="statement-line">
+          <span className="what">Price per active key (placeholder)</span>
+          <span className="amt">{money(bill.pricePerKey)}</span>
+        </div>
+        <div className="statement-line total">
+          <span className="what">Monthly total</span>
+          <span className="amt">{money(bill.total)}</span>
+        </div>
+        <p className="quiet small" style={{ marginTop: '1rem' }}>
+          A key counts if it was redeemed and not revoked at any point this month. A record that was reissued a key counts
+          once.
         </p>
-      )}
-    </section>
+        {ids.length > 0 && (
+          <div className="billed" aria-label="Records counted">
+            {ids.map((id) => (
+              <RecordName key={id} id={id} />
+            ))}
+          </div>
+        )}
+      </div>
+    </>
   );
 }

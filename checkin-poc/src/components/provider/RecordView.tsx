@@ -2,9 +2,12 @@ import { useState } from 'react';
 import { SCORED_ITEMS } from '../../config';
 import { useStore } from '../../data';
 import { formatDate, toDateKey } from '../../lib/dates';
-import { maskRecordId } from '../../lib/keys';
+
+import { RecordName } from '../RecordName';
 import { currentKey, PERIODS, periodRange, recordStartDate, type Period } from '../../lib/records';
 import { dailySeries, rollingAverage } from '../../lib/stats';
+import { DayMarks } from '../DayMarks';
+import { Icon } from '../Icon';
 import { ItemChart } from './ItemChart';
 import { Markers } from './Markers';
 import { MonthOverlay } from './MonthOverlay';
@@ -33,46 +36,57 @@ export function RecordView({
   const recordStart = recordStartDate(keys, entries, recordId);
   const { start, end } = periodRange(period, today, recordStart);
   const inPeriod = entries.filter((e) => e.date >= start && e.date <= end);
+  const flagged = entries.filter((e) => e.flagged);
 
   return (
-    <div className="stack">
-      <div className="row spread">
+    <>
+      <button className="text-btn small" onClick={onBack} style={{ marginBottom: '0.75rem' }}>
+        <Icon name="back" size={16} /> All records
+      </button>
+      <div className="work-head">
         <div>
-          <button className="linklike small" onClick={onBack}>
-            ← All records
-          </button>
-          <h1 style={{ marginTop: '0.25rem' }}>{maskRecordId(recordId)}</h1>
-          <div className="muted small">
-            Key status: {key ? <span className={`badge ${key.status}`}>{key.status}</span> : '—'}
-            {recordStart && ` · In use since ${formatDate(recordStart)}`}
-          </div>
+          <h1>
+            <RecordName id={recordId} />
+          </h1>
+          <p className="sub">
+            {key && <span className={`status ${key.status}`}>Key {key.status}</span>}
+            {recordStart && <span className="faint">&ensp;In use since {formatDate(recordStart)}</span>}
+          </p>
         </div>
-        <div className="row">
+        <div className="toolbar">
           <div className="seg" role="group" aria-label="Date range">
             {PERIODS.map((p) => (
-              <button key={p.id} className={period === p.id ? 'on' : ''} onClick={() => setPeriod(p.id)}>
+              <button key={p.id} aria-pressed={period === p.id} onClick={() => setPeriod(p.id)}>
                 {p.label}
               </button>
             ))}
           </div>
-          <label className="row small">
+          <label className="check">
             <input type="checkbox" checked={showAvg} onChange={(e) => setShowAvg(e.target.checked)} />
             7-day rolling average
           </label>
-          <button className="btn ghost" onClick={() => onReport(start, end)}>
-            Print report
+          <button className="btn secondary small" onClick={() => onReport(start, end)}>
+            <Icon name="printer" size={16} /> Print report
           </button>
         </div>
       </div>
 
-      <p className="muted small" style={{ margin: 0 }}>
-        {formatDate(start)} – {formatDate(end)}
-      </p>
+      <div className="period">
+        <div className="range">
+          {formatDate(start)} to {formatDate(end)}
+        </div>
+        <DayMarks answered={new Set(entries.map((e) => e.date))} start={start} end={end} />
+      </div>
+
       <Summary entries={entries} start={start} end={end} />
 
-      <FlaggedPinned entries={entries.filter((e) => e.flagged)} />
+      {flagged.length > 0 && (
+        <div className="section">
+          <FlaggedPinned entries={flagged} />
+        </div>
+      )}
 
-      <div className="chart-grid">
+      <div className="section charts">
         {SCORED_ITEMS.map((item) => {
           const series = dailySeries(entries, item.id, start, end);
           return (
@@ -84,20 +98,22 @@ export function RecordView({
       <MonthOverlay entries={entries} />
       <Markers recordId={recordId} />
 
-      <section className="stack">
-        <div className="row spread">
-          <h2 style={{ margin: 0 }}>Narrative log ({inPeriod.length})</h2>
+      <section className="section">
+        <div className="section-head">
+          <h2>
+            Narrative log <span className="faint" style={{ fontWeight: 400 }}>{inPeriod.length} check-ins</span>
+          </h2>
           <div className="seg" role="group" aria-label="Order">
-            <button className={!newestFirst ? 'on' : ''} onClick={() => setNewestFirst(false)}>
+            <button aria-pressed={!newestFirst} onClick={() => setNewestFirst(false)}>
               Oldest first
             </button>
-            <button className={newestFirst ? 'on' : ''} onClick={() => setNewestFirst(true)}>
+            <button aria-pressed={newestFirst} onClick={() => setNewestFirst(true)}>
               Newest first
             </button>
           </div>
         </div>
         <NarrativeLog entries={inPeriod} newestFirst={newestFirst} />
       </section>
-    </div>
+    </>
   );
 }

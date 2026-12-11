@@ -25,11 +25,14 @@ export function MonthOverlay({ entries }: { entries: Entry[] }) {
     setMonths((cur) => (cur.includes(m) ? cur.filter((x) => x !== m) : cur.length >= MAX_MONTHS ? cur : [...cur, m]));
 
   return (
-    <section className="card stack">
-      <div className="row spread">
-        <h2 style={{ margin: 0 }}>Month over month</h2>
-        <div className="row">
-          <label className="row small">
+    <section className="section">
+      <div className="section-head">
+        <div>
+          <h2>Month over month</h2>
+          <p className="quiet small">One item, several months, lined up by day of the month.</p>
+        </div>
+        <div className="toolbar">
+          <label className="check">
             Item
             <select value={itemId} onChange={(e) => setItemId(e.target.value as ScoredItemId)} style={{ width: 'auto' }}>
               {SCORED_ITEMS.map((i) => (
@@ -39,14 +42,15 @@ export function MonthOverlay({ entries }: { entries: Entry[] }) {
               ))}
             </select>
           </label>
-          <button className="btn ghost small" onClick={() => setAsTable((t) => !t)} disabled={selected.length < 2}>
+          <button className="btn secondary small" onClick={() => setAsTable((t) => !t)} disabled={selected.length < 2}>
             {asTable ? 'Show chart' : 'Show table'}
           </button>
         </div>
       </div>
-      <div className="chips" role="group" aria-label="Months">
+      <div className="sheet sheet-pad">
+      <div className="chips" role="group" aria-label="Months" style={{ marginBottom: '1rem' }}>
         {available.map((m) => (
-          <label key={m} className="chip small">
+          <label key={m} className="chip">
             <input type="checkbox" checked={months.includes(m)} onChange={() => toggle(m)} />
             <i className="swatch" style={{ background: colorOf(m) }} />
             {formatMonth(m)}
@@ -54,9 +58,9 @@ export function MonthOverlay({ entries }: { entries: Entry[] }) {
         ))}
       </div>
       {available.length < 2 ? (
-        <p className="muted">Needs entries in at least two months.</p>
+        <p className="quiet">This record needs check-ins in at least two months.</p>
       ) : selected.length < 2 ? (
-        <p className="muted">Pick two or more months.</p>
+        <p className="quiet">Select two or more months to compare.</p>
       ) : asTable ? (
         <div style={{ overflowX: 'auto' }}>
           <table className="small">
@@ -99,7 +103,7 @@ export function MonthOverlay({ entries }: { entries: Entry[] }) {
                 isAnimationActive={false}
                 labelFormatter={(d) => `Day ${d}`}
                 formatter={(v, name) => [v ?? 'No entry', formatMonth(String(name))]}
-                contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, fontSize: 13 }}
+                contentStyle={{ background: 'var(--paper)', border: '1px solid var(--line)', borderRadius: 10, fontSize: 13 }}
               />
               {selected.map((m) => (
                 <Line
@@ -121,10 +125,11 @@ export function MonthOverlay({ entries }: { entries: Entry[] }) {
                 <i className="swatch" style={{ background: colorOf(m) }} /> {formatMonth(m)}
               </span>
             ))}
-            <span>{item.label}, values as entered. Gaps are days with no entry.</span>
+            <span className="gap-note">{item.label}, values as entered. Gaps are days with no check-in.</span>
           </div>
         </>
       )}
+      </div>
     </section>
   );
 }

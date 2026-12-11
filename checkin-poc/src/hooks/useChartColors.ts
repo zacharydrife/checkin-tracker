@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-const TOKENS = ['--series-1', '--series-2', '--series-3', '--series-4', '--series-5', '--series-6', '--grid', '--axis', '--marker', '--surface'] as const;
+const TOKENS = ['--chart-value', '--chart-avg', '--series-1', '--series-2', '--series-3', '--series-4', '--series-5', '--series-6', '--grid', '--axis', '--marker', '--surface'] as const;
 
 export type ChartColors = Record<(typeof TOKENS)[number], string>;
 

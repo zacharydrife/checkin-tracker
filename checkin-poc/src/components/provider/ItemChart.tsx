@@ -31,12 +31,12 @@ function ChartTooltip({ active, payload, item, showAvg, markers }: {
   const row = payload[0].payload;
   const here = markers.filter((m) => m.date === row.date);
   return (
-    <div className="card small" style={{ padding: '0.5rem 0.7rem' }}>
-      <div style={{ fontWeight: 600 }}>{formatDate(row.date)}</div>
+    <div className="sheet small" style={{ padding: '0.5rem 0.75rem', borderRadius: 10 }}>
+      <div style={{ fontWeight: 700 }}>{formatDate(row.date)}</div>
       <div>{row.value === null ? 'No entry' : `${item.label}: ${fmt(row.value)}`}</div>
-      {showAvg && row.avg !== null && <div className="muted">7-day average: {fmt(row.avg)}</div>}
+      {showAvg && row.avg !== null && <div className="quiet">7-day average: {fmt(row.avg)}</div>}
       {here.map((m) => (
-        <div key={m.id} className="muted">
+        <div key={m.id} className="quiet">
           Marker: {m.label}
         </div>
       ))}
@@ -100,9 +100,9 @@ export function ItemChart({
         type="linear"
         dataKey="value"
         name={item.label}
-        stroke={c['--series-1']}
+        stroke={c['--chart-value']}
         strokeWidth={2}
-        dot={sparse ? false : { r: 2.5, fill: c['--series-1'], strokeWidth: 0 }}
+        dot={sparse ? false : { r: 2.5, fill: c['--chart-value'], strokeWidth: 0 }}
         activeDot={{ r: 5, stroke: c['--surface'], strokeWidth: 2 }}
         connectNulls={false}
         isAnimationActive={false}
@@ -112,7 +112,7 @@ export function ItemChart({
           type="linear"
           dataKey="avg"
           name="7-day average"
-          stroke={c['--series-2']}
+          stroke={c['--chart-avg']}
           strokeWidth={2}
           strokeDasharray="5 3"
           dot={false}
@@ -125,10 +125,10 @@ export function ItemChart({
   );
 
   return (
-    <figure style={{ margin: 0 }} className="card">
-      <figcaption className="row spread" style={{ marginBottom: '0.25rem' }}>
-        <h3 style={{ margin: 0 }}>{item.label}</h3>
-        <span className="muted small">
+    <figure className="chart">
+      <figcaption>
+        <h3>{item.label}</h3>
+        <span className="range-note">
           {item.min}–{item.max}
           {item.unit === 'h' ? ' hours' : ''}
         </span>
@@ -142,19 +142,19 @@ export function ItemChart({
       )}
       <div className="legend">
         <span>
-          <i className="swatch" style={{ background: c['--series-1'] }} /> Entered value
+          <i className="ln" style={{ borderColor: c['--chart-value'] }} /> Entered value
         </span>
         {rolling && (
           <span>
-            <i className="dash" style={{ borderColor: c['--series-2'] }} /> 7-day average
+            <i className="ln dash" style={{ borderColor: c['--chart-avg'] }} /> 7-day average
           </span>
         )}
         {inRange.length > 0 && (
           <span>
-            <i className="dash" style={{ borderColor: c['--marker'], borderTopWidth: 1 }} /> Event marker
+            <i className="ln dash thin" style={{ borderColor: c['--marker'] }} /> Event marker
           </span>
         )}
-        <span>Gaps are days with no entry.</span>
+        <span className="gap-note">Gaps are days with no check-in.</span>
       </div>
     </figure>
   );

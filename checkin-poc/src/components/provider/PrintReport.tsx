@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { SCORED_ITEMS } from '../../config';
 import { useStore } from '../../data';
 import { formatDate, formatTimestamp, toDateKey } from '../../lib/dates';
-import { maskRecordId } from '../../lib/keys';
+
+import { RecordName } from '../RecordName';
 import { recordStartDate } from '../../lib/records';
 import { dailySeries, rollingAverage } from '../../lib/stats';
 import { ItemChart } from './ItemChart';
 import { FlaggedPinned, NarrativeLog } from './NarrativeLog';
 import { Summary } from './Summary';
+import { Icon } from '../Icon';
 
 export function PrintReport({
   recordId,
@@ -34,35 +36,37 @@ export function PrintReport({
 
   return (
     <div className="stack">
-      <div className="row spread no-print">
-        <button className="linklike" onClick={onBack}>
-          ← Back to record
+      <div className="work-head no-print">
+        <button className="text-btn" onClick={onBack}>
+          <Icon name="back" size={16} /> Back to record
         </button>
-        <div className="row">
-          <label className="row small">
-            From <input type="date" value={start} min={min} max={end} onChange={(e) => setStart(e.target.value)} style={{ width: 'auto' }} />
+        <div className="toolbar">
+          <label className="check">
+            From <input type="date" value={start} min={min} max={end} onChange={(e) => setStart(e.target.value)}  />
           </label>
-          <label className="row small">
-            To <input type="date" value={end} min={start} max={max} onChange={(e) => setEnd(e.target.value)} style={{ width: 'auto' }} />
+          <label className="check">
+            To <input type="date" value={end} min={start} max={max} onChange={(e) => setEnd(e.target.value)}  />
           </label>
-          <label className="row small">
+          <label className="check">
             <input type="checkbox" checked={showAvg} onChange={(e) => setShowAvg(e.target.checked)} />
             7-day rolling average
           </label>
           <button className="btn" onClick={() => window.print()} disabled={!valid}>
-            Print
+            <Icon name="printer" size={16} /> Print
           </button>
         </div>
       </div>
 
       {!valid ? (
-        <p className="error">The start date must be on or before the end date.</p>
+        <p className="alert">The start date must be on or before the end date.</p>
       ) : (
-        <div className="report stack">
-          <header>
-            <h1>Check-in report: {maskRecordId(recordId)}</h1>
-            <div className="muted small">
-              {formatDate(start)} – {formatDate(end)} · Generated {formatTimestamp(new Date().toISOString())}
+        <div className="report">
+          <header className="report-head">
+            <h1>
+              Check-in report for <RecordName id={recordId} />
+            </h1>
+            <div className="quiet small" style={{ marginTop: '0.3rem' }}>
+              {formatDate(start)} to {formatDate(end)}. Generated {formatTimestamp(new Date().toISOString())}.
             </div>
             <p className="small" style={{ marginTop: '0.5rem' }}>
               Values are as entered by the client. Narratives are reproduced word for word. Averages and counts are simple
@@ -70,8 +74,9 @@ export function PrintReport({
             </p>
           </header>
           <Summary entries={entries} start={start} end={end} />
+          <div className="section" />
           <FlaggedPinned entries={inPeriod.filter((e) => e.flagged)} wholeRecord={false} />
-          <div className="chart-grid">
+          <div className="section charts">
             {SCORED_ITEMS.map((item) => {
               const series = dailySeries(entries, item.id, start, end);
               return (
@@ -88,7 +93,7 @@ export function PrintReport({
             })}
           </div>
           {markersInPeriod.length > 0 && (
-            <section>
+            <section className="section">
               <h2>Event markers</h2>
               <ul className="small">
                 {markersInPeriod.map((m) => (
@@ -99,8 +104,8 @@ export function PrintReport({
               </ul>
             </section>
           )}
-          <section>
-            <h2>Narrative log ({inPeriod.length})</h2>
+          <section className="section">
+            <h2 style={{ marginBottom: '0.75rem' }}>Narrative log ({inPeriod.length})</h2>
             <NarrativeLog entries={inPeriod} newestFirst={false} />
           </section>
         </div>

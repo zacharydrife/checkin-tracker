@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useStore } from '../../data';
 import type { RedeemFailure } from '../../data/types';
+import { formatKeyCode, normalizeKeyInput } from '../../lib/keys';
+import { KEY_LENGTH } from '../../config';
 import { useNow } from '../../hooks/useNow';
 
 const MESSAGES: Record<RedeemFailure, string> = {
@@ -36,46 +38,62 @@ export function LinkDevice({ previouslyLinked }: { previouslyLinked: boolean }) 
   };
 
   return (
-    <form className="stack" onSubmit={submit}>
-      <h1>Link this device</h1>
+    <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+      <h1 className="screen-title">Link this phone</h1>
+      <p className="screen-lede">Enter the provider code and access key from your counselor. A key works once.</p>
       {previouslyLinked && (
-        <p className="error" role="alert">
-          The access key for this device is no longer active. Ask your counselor for a new key.
+        <p className="alert" role="alert" style={{ marginBottom: '1rem' }}>
+          The access key for this phone is no longer active. Ask your counselor for a new key.
         </p>
       )}
-      <p className="muted small">Enter the provider code and access key your counselor gave you. A key can be used once.</p>
-      <label className="field">
-        <span>Provider code</span>
-        <input type="text" autoComplete="off" value={providerCode} onChange={(e) => setProviderCode(e.target.value)} />
-      </label>
-      <label className="field">
-        <span>Access key</span>
-        <input
-          type="text"
-          className="mono"
-          autoComplete="off"
-          autoCapitalize="characters"
-          placeholder="XXXX-XXXX-XXXX-XXXX"
-          value={key}
-          onChange={(e) => setKey(e.target.value)}
-        />
-      </label>
-      {locked ? (
-        <p className="error" role="alert">
-          Too many attempts. Try again in {lockSeconds} second{lockSeconds === 1 ? '' : 's'}.
-        </p>
-      ) : (
-        error && (
-          <p className="error" role="alert">
-            {error}
-            {remaining !== null && remaining > 0 && ` ${remaining} attempt${remaining === 1 ? '' : 's'} left before a short lock.`}
+      <div style={{ display: 'grid', gap: '1rem' }}>
+        <label className="field">
+          <span className="field-label">Provider code</span>
+          <input
+            type="text"
+            className="key-input"
+            autoComplete="off"
+            value={providerCode}
+            onChange={(e) => setProviderCode(e.target.value.toUpperCase())}
+          />
+        </label>
+        <label className="field">
+          <span className="field-label">Access key</span>
+          <input
+            type="text"
+            className="key-input"
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            placeholder="XXXX-XXXX-XXXX-XXXX"
+            value={key}
+            onChange={(e) => setKey(formatKeyCode(normalizeKeyInput(e.target.value).slice(0, KEY_LENGTH)))}
+          />
+          <span className="field-hint">16 characters. Dashes are added for you.</span>
+        </label>
+      </div>
+      <div style={{ marginTop: '1rem' }}>
+        {locked ? (
+          <p className="alert" role="alert">
+            Too many attempts. Try again in {lockSeconds} second{lockSeconds === 1 ? '' : 's'}.
           </p>
-        )
-      )}
-      <button className="btn block" type="submit" disabled={locked || !providerCode.trim() || !key.trim()}>
-        Link device
-      </button>
-      <p className="muted small">Demo tip: the provider code and an unredeemed key are listed under Provider portal → Access keys.</p>
+        ) : (
+          error && (
+            <p className="alert" role="alert">
+              {error}
+              {remaining !== null && remaining > 0 && ` ${remaining} attempt${remaining === 1 ? '' : 's'} left before a 60-second pause.`}
+            </p>
+          )
+        )}
+      </div>
+      <div className="screen-actions">
+        <button className="btn block" type="submit" disabled={locked || !providerCode.trim() || !key.trim()}>
+          Link phone
+        </button>
+        <p className="faint small" style={{ textAlign: 'center' }}>
+          Demo: find both under Provider portal, Access keys.
+        </p>
+      </div>
     </form>
   );
 }

@@ -1,80 +1,107 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { useStore } from '../../data';
 
-const digits = (s: string) => s.replace(/\D/g, '').slice(0, 4);
+const PIN_LENGTH = 4;
 
-function PinField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+/** Dot readout plus an on-screen keypad. Physical number keys work too. */
+function PinPad({ value, onChange, message, error }: { value: string; onChange: (v: string) => void; message?: string; error?: boolean }) {
+  const press = (d: string) => value.length < PIN_LENGTH && onChange(value + d);
+  const back = () => onChange(value.slice(0, -1));
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (/^\d$/.test(e.key)) press(e.key);
+      else if (e.key === 'Backspace') back();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
   return (
-    <label className="field">
-      <span>{label}</span>
-      <input
-        type="password"
-        inputMode="numeric"
-        autoComplete="off"
-        className="pin-input"
-        maxLength={4}
-        value={value}
-        onChange={(e) => onChange(digits(e.target.value))}
-      />
-    </label>
+    <div>
+      <div className="pin-dots" role="status" aria-label={`${value.length} of ${PIN_LENGTH} digits entered`}>
+        {Array.from({ length: PIN_LENGTH }, (_, i) => (
+          <span key={i} className={i < value.length ? 'filled' : ''} />
+        ))}
+      </div>
+      <p className={`pin-msg ${error ? 'error' : 'quiet'}`} role={error ? 'alert' : undefined}>
+        {message}
+      </p>
+      <div className="keypad">
+        {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
+          <button key={d} type="button" onClick={() => press(d)}>
+            {d}
+          </button>
+        ))}
+        <span />
+        <button type="button" onClick={() => press('0')}>
+          0
+        </button>
+        <button type="button" className="ghost" onClick={back} aria-label="Delete last digit">
+          Delete
+        </button>
+      </div>
+    </div>
   );
 }
 
 export function PinSetup({ onDone }: { onDone: () => void }) {
   const store = useStore();
-  const [pin, setPin] = useState('');
-  const [confirm, setConfirm] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [first, setFirst] = useState<string | null>(null);
+  const [value, setValue] = useState('');
+  const [error, setError] = useState(false);
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    if (pin !== confirm) return setError('The PINs do not match.');
-    store.setPin(pin);
-    onDone();
+  const change = (v: string) => {
+    setError(false);
+    setValue(v);
+    if (v.length < PIN_LENGTH) return;
+    if (first === null) {
+      setFirst(v);
+      setValue('');
+    } else if (v === first) {
+      store.setPin(v);
+      onDone();
+    } else {
+      setFirst(null);
+      setValue('');
+      setError(true);
+    }
   };
 
   return (
-    <form className="stack" onSubmit={submit}>
-      <h1>Set a 4-digit PIN</h1>
-      <p className="muted small">You will enter this PIN each time you open the app.</p>
-      <PinField label="PIN" value={pin} onChange={setPin} />
-      <PinField label="Confirm PIN" value={confirm} onChange={setConfirm} />
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-      <button className="btn block" disabled={pin.length !== 4 || confirm.length !== 4}>
-        Save PIN
-      </button>
-    </form>
+    <>
+      <h1 className="screen-title">{first === null ? 'Choose a PIN' : 'Enter it again'}</h1>
+      <p className="screen-lede">You will enter these 4 digits each time you open the app.</p>
+      <PinPad
+        value={value}
+        onChange={change}
+        error={error}
+        message={error ? 'Those PINs did not match. Choose a PIN again.' : first === null ? 'Step 1 of 2' : 'Step 2 of 2'}
+      />
+    </>
   );
 }
 
 export function PinEntry({ onUnlock }: { onUnlock: () => void }) {
   const store = useStore();
-  const [pin, setPin] = useState('');
+  const [value, setValue] = useState('');
   const [error, setError] = useState(false);
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    if (store.verifyPin(pin)) return onUnlock();
-    setError(true);
-    setPin('');
+  const change = (v: string) => {
+    setError(false);
+    setValue(v);
+    if (v.length < PIN_LENGTH) return;
+    if (store.verifyPin(v)) onUnlock();
+    else {
+      setError(true);
+      setValue('');
+    }
   };
 
   return (
-    <form className="stack" onSubmit={submit}>
-      <h1>Enter your PIN</h1>
-      <PinField label="PIN" value={pin} onChange={setPin} />
-      {error && (
-        <p className="error" role="alert">
-          Incorrect PIN.
-        </p>
-      )}
-      <button className="btn block" disabled={pin.length !== 4}>
-        Unlock
-      </button>
-    </form>
+    <>
+      <h1 className="screen-title">Enter your PIN</h1>
+      <PinPad value={value} onChange={change} error={error} message={error ? 'Incorrect PIN. Try again.' : ''} />
+    </>
   );
 }

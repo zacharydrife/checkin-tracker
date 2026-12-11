@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useStore } from '../../data';
+import { Icon } from '../Icon';
 import { Disclosure } from './Disclosure';
 import { LinkDevice } from './LinkDevice';
 import { PinSetup, PinEntry } from './Pin';
@@ -8,6 +9,11 @@ import { History } from './History';
 import { Reminder } from './Reminder';
 
 type Tab = 'checkin' | 'history' | 'reminder';
+const TABS: [Tab, string][] = [
+  ['checkin', 'Today'],
+  ['history', 'Past days'],
+  ['reminder', 'Reminder'],
+];
 
 export function ClientApp() {
   const store = useStore();
@@ -16,51 +22,50 @@ export function ClientApp() {
   // Held in memory only, so the PIN is asked each time this view is opened.
   const [unlocked, setUnlocked] = useState(false);
   const [tab, setTab] = useState<Tab>('checkin');
+  const inside = Boolean(session && device.pin && unlocked);
 
-  let screen;
+  let body;
   if (!device.disclosureAcceptedAt) {
-    screen = <Disclosure onAccept={() => store.acceptDisclosure()} />;
+    body = <Disclosure onAccept={() => store.acceptDisclosure()} />;
   } else if (!session) {
-    screen = <LinkDevice previouslyLinked={device.session !== null} />;
+    body = <LinkDevice previouslyLinked={device.session !== null} />;
   } else if (!device.pin) {
-    screen = <PinSetup onDone={() => setUnlocked(true)} />;
+    body = <PinSetup onDone={() => setUnlocked(true)} />;
   } else if (!unlocked) {
-    screen = <PinEntry onUnlock={() => setUnlocked(true)} />;
+    body = <PinEntry onUnlock={() => setUnlocked(true)} />;
+  } else if (tab === 'checkin') {
+    body = <CheckIn recordId={session.recordId} onShowHistory={() => setTab('history')} />;
+  } else if (tab === 'history') {
+    body = <History recordId={session.recordId} />;
   } else {
-    screen = (
-      <>
-        <div className="row spread" style={{ marginBottom: '0.5rem' }}>
-          <strong>Daily check-in</strong>
-          <button className="btn ghost small" onClick={() => setUnlocked(false)}>
-            Lock
-          </button>
-        </div>
-        <nav className="phone-tabs">
-          {(
-            [
-              ['checkin', 'Check-in'],
-              ['history', 'History'],
-              ['reminder', 'Reminder'],
-            ] as const
-          ).map(([id, label]) => (
-            <button key={id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>
-              {label}
-            </button>
-          ))}
-        </nav>
-        {tab === 'checkin' && <CheckIn recordId={session.recordId} onShowHistory={() => setTab('history')} />}
-        {tab === 'history' && <History recordId={session.recordId} />}
-        {tab === 'reminder' && <Reminder />}
-      </>
-    );
+    body = <Reminder />;
   }
 
   return (
-    <div className="phone">
-      <div className="screen">{screen}</div>
-      {device.disclosureAcceptedAt && (
-        <div className="phone-footer">In immediate danger, call 911. Call or text 988 any time.</div>
-      )}
+    <div className="client-stage">
+      <div className="phone">
+        <div className="phone-top">
+          <span className="app-name">Daily check-in</span>
+          {inside && (
+            <button className="icon-btn" onClick={() => setUnlocked(false)} aria-label="Lock" title="Lock">
+              <Icon name="lock" />
+            </button>
+          )}
+        </div>
+        <div className="phone-body">{body}</div>
+        {device.disclosureAcceptedAt && (
+          <div className="phone-foot">In immediate danger, call 911. Call or text 988 any time.</div>
+        )}
+        {inside && (
+          <nav className="tabbar" aria-label="Sections">
+            {TABS.map(([id, label]) => (
+              <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
+                {label}
+              </button>
+            ))}
+          </nav>
+        )}
+      </div>
     </div>
   );
 }

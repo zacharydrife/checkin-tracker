@@ -19,23 +19,26 @@ export default function App() {
   };
 
   return (
-    <div className="app">
+    <>
       <div className="demo-banner" role="note">
         {BANNER_TEXT}
       </div>
-      <header className="topbar no-print">
-        <div className="switcher" role="tablist" aria-label="Demo view">
+      <div className="demo-bar no-print">
+        <div className="product">
+          Check-in Tracker <span className="faint">proof of concept</span>
+        </div>
+        <div className="seg" role="group" aria-label="Show">
           {(['client', 'provider'] as const).map((s) => (
-            <button key={s} role="tab" aria-selected={side === s} className={side === s ? 'on' : ''} onClick={() => setSide(s)}>
+            <button key={s} aria-pressed={side === s} onClick={() => setSide(s)}>
               {s === 'client' ? 'Client app' : 'Provider portal'}
             </button>
           ))}
         </div>
-        <button className="btn ghost" onClick={reset}>
+        <button className="btn secondary small" onClick={reset}>
           Reset demo data
         </button>
-      </header>
+      </div>
       <main key={`${side}-${generation}`}>{side === 'client' ? <ClientApp /> : <ProviderPortal />}</main>
-    </div>
+    </>
   );
 }

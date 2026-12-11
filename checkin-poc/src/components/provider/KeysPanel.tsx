@@ -1,49 +1,68 @@
 import { useState } from 'react';
 import { useStore } from '../../data';
 import type { AccessKey } from '../../data/types';
-import { formatTimestamp } from '../../lib/dates';
+
 import { formatKeyCode, maskRecordId } from '../../lib/keys';
+import { RecordName } from '../RecordName';
 import { currentKey } from '../../lib/records';
+import { Icon } from '../Icon';
+
+function Stamp({ iso }: { iso: string | null }) {
+  if (!iso) return <span className="faint">—</span>;
+  const d = new Date(iso);
+  return (
+    <div className="stamp">
+      <div>{d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</div>
+      <div className="faint">{d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</div>
+    </div>
+  );
+}
 
 export function KeysPanel() {
   const store = useStore();
   const keys = store.listKeys().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const [issued, setIssued] = useState<{ key: AccessKey; reissue: boolean } | null>(null);
+  const providerCode = store.getPractice().providerCode;
 
   const generate = () => setIssued({ key: store.createRecordWithKey(), reissue: false });
   const revoke = (k: AccessKey) => {
-    if (window.confirm(`Revoke key ${formatKeyCode(k.code)}? A device linked with it will lose access.`)) store.revokeKey(k.id);
+    if (window.confirm(`Revoke key ${formatKeyCode(k.code)}? A phone linked with it will lose access.`)) store.revokeKey(k.id);
   };
   const reissue = (k: AccessKey) => {
-    if (window.confirm(`Issue a new key for ${maskRecordId(k.recordId)}? Any current key for this record is revoked. History is kept.`))
+    if (window.confirm(`Issue a new key for ${maskRecordId(k.recordId)}? Its current key stops working. Past check-ins stay on the record.`))
       setIssued({ key: store.reissueKey(k.recordId), reissue: true });
   };
 
   return (
-    <div className="stack">
-      <div className="row spread">
-        <h2 style={{ margin: 0 }}>Access keys</h2>
+    <>
+      <div className="work-head">
+        <div>
+          <h1>Access keys</h1>
+          <p className="sub">Each key links one client's phone to one record, and works once.</p>
+        </div>
         <button className="btn" onClick={generate}>
-          Generate key for a new record
+          <Icon name="plus" size={16} /> New key for a new record
         </button>
       </div>
 
       {issued && (
-        <div className="card new-key stack">
-          <div className="row spread">
-            <strong>{issued.reissue ? 'Reissued key' : 'New key'} for {maskRecordId(issued.key.recordId)}</strong>
-            <button className="linklike small" onClick={() => setIssued(null)}>
-              Dismiss
+        <div className="new-key" role="status">
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
+            <strong>
+              {issued.reissue ? 'Replacement key' : 'New key'} for <RecordName id={issued.key.recordId} />
+            </strong>
+            <button className="text-btn small" onClick={() => setIssued(null)}>
+              Done
             </button>
           </div>
-          <div className="mono">{formatKeyCode(issued.key.code)}</div>
-          <p className="muted small" style={{ margin: 0 }}>
-            Give the client this key and the provider code {store.getPractice().providerCode}. It works once.
+          <div className="code">{formatKeyCode(issued.key.code).replace(/-/g, ' ')}</div>
+          <p className="quiet small">
+            Give the client this key and the provider code <span className="code">{providerCode}</span>.
           </p>
         </div>
       )}
 
-      <section className="card">
+      <div className="sheet table-scroll">
         <table>
           <thead>
             <tr>
@@ -53,7 +72,9 @@ export function KeysPanel() {
               <th>Created</th>
               <th>Redeemed</th>
               <th>Revoked</th>
-              <th />
+              <th>
+                <span className="visually-hidden">Actions</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -61,26 +82,34 @@ export function KeysPanel() {
               const isCurrent = currentKey(keys, k.recordId)?.id === k.id;
               return (
                 <tr key={k.id}>
-                  <td className="mono">
+                  <td className="key-cell">
                     {formatKeyCode(k.code)}
-                    {k.reissuedFromKeyId && <div className="muted small">Reissued</div>}
+                    {k.reissuedFromKeyId && <div className="faint small" style={{ fontFamily: 'var(--sans)' }}>Replacement</div>}
                   </td>
-                  <td className="mono">{maskRecordId(k.recordId)}</td>
-                  <td>
-                    <span className={`badge ${k.status}`}>{k.status}</span>
+                  <td className="small">
+                    <RecordName id={k.recordId} />
                   </td>
-                  <td className="small">{formatTimestamp(k.createdAt)}</td>
-                  <td className="small">{k.redeemedAt ? formatTimestamp(k.redeemedAt) : '—'}</td>
-                  <td className="small">{k.revokedAt ? formatTimestamp(k.revokedAt) : '—'}</td>
                   <td>
-                    <div className="row" style={{ justifyContent: 'flex-end' }}>
+                    <span className={`status ${k.status}`}>{k.status}</span>
+                  </td>
+                  <td>
+                    <Stamp iso={k.createdAt} />
+                  </td>
+                  <td>
+                    <Stamp iso={k.redeemedAt} />
+                  </td>
+                  <td>
+                    <Stamp iso={k.revokedAt} />
+                  </td>
+                  <td>
+                    <div style={{ display: 'flex', gap: '0.4rem', justifyContent: 'flex-end' }}>
                       {k.status !== 'revoked' && (
-                        <button className="btn ghost small" onClick={() => revoke(k)}>
+                        <button className="btn secondary small" onClick={() => revoke(k)}>
                           Revoke
                         </button>
                       )}
                       {isCurrent && (
-                        <button className="btn ghost small" onClick={() => reissue(k)}>
+                        <button className="btn secondary small" onClick={() => reissue(k)}>
                           Reissue
                         </button>
                       )}
@@ -91,7 +120,7 @@ export function KeysPanel() {
             })}
           </tbody>
         </table>
-      </section>
-    </div>
+      </div>
+    </>
   );
 }
