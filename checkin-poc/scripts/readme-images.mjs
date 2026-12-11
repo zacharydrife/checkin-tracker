@@ -22,7 +22,8 @@ async function shoot(theme) {
   };
   // Client shots are cut out of the page, so let the corners stay transparent.
   const clientShot = async (name) => {
-    await page.addStyleTag({ content: 'body, .client-stage { background: transparent !important; }' });
+    // Same height for every client shot so they line up side by side in the README.
+    await page.addStyleTag({ content: 'body, .client-stage { background: transparent !important; } .app { min-height: 900px !important; }' });
     await page.locator('.app').screenshot({ path: file(name), omitBackground: true });
   };
 
