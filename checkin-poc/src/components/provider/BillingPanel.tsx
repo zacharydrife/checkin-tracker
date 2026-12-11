@@ -15,13 +15,13 @@ export function BillingPanel() {
 
   return (
     <>
-      <div className="work-head">
+      <div className="page-head">
         <div>
           <h1>Billing</h1>
           <p className="sub">{formatMonth(month)}, to date</p>
         </div>
       </div>
-      <div className="sheet sheet-pad statement">
+      <div className="panel panel-body" style={{ maxWidth: '40rem' }}>
         <div className="statement-line">
           <span className="what">Active keys this month</span>
           <span className="amt">{bill.count}</span>
@@ -39,7 +39,7 @@ export function BillingPanel() {
           once.
         </p>
         {ids.length > 0 && (
-          <div className="billed" aria-label="Records counted">
+          <div className="billed" aria-label="Records counted" style={{ marginTop: '0.75rem' }}>
             {ids.map((id) => (
               <RecordName key={id} id={id} />
             ))}

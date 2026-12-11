@@ -7,7 +7,7 @@ const ICONS: IconName[] = ['clipboard', 'clock', 'phone'];
 export function Disclosure({ onAccept }: { onAccept: () => void }) {
   return (
     <>
-      <h1 className="screen-title">Before your first check-in</h1>
+      <h2 className="screen-title">Before your first check-in</h2>
       <ul className="disclosure-list">
         {DISCLOSURE_POINTS.map((p, i) => (
           <li key={p}>
@@ -18,7 +18,7 @@ export function Disclosure({ onAccept }: { onAccept: () => void }) {
           </li>
         ))}
       </ul>
-      <div className="screen-actions">
+      <div className="push-down">
         <button className="btn block" onClick={onAccept}>
           I understand
         </button>

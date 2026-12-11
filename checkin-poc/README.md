@@ -23,9 +23,9 @@ Use the switcher at the top to move between **Client app** (phone width) and **P
 ### Demo walkthrough
 
 1. **Client app**: accept the disclosure.
-2. **Provider portal → Access keys**: note the provider code (header) and the `unredeemed` key.
-3. **Client app**: enter both to link, set a PIN, and save a check-in.
-4. **Provider portal → Records**: open a record to see charts, month-over-month overlay, event markers, the narrative log, and **Print report**.
+2. **Provider portal → Access keys**: note the provider code (bottom of the sidebar) and the `unredeemed` key.
+3. **Client app**: enter both to link, set a PIN, then **Start check-in** and answer the six questions.
+4. **Provider portal**: the **Overview** shows practice-wide counts, check-ins per day, flagged entries, and recent activity. Open a record for its summary and charts, month-over-month overlay, journal (the narrative log), event markers, and **Print report**.
 
 Try a wrong code five times to see the 60-second lock. Include a phrase such as "no reason to live" in a narrative to see the crisis screen; the entry still saves and appears flagged in the portal.
 
@@ -38,8 +38,8 @@ Try a wrong code five times to see the 60-second lock. Include a phrase such as 
 | `src/data/localStorageStore.ts` | The demo implementation (browser localStorage) |
 | `src/data/seed.ts` | Seeded fictional practice: three records plus one unredeemed key |
 | `src/lib/` | Pure logic: keys, crisis phrase matching, completion and rolling averages, month overlay, billing |
-| `src/components/client/` | Disclosure, link, PIN, check-in, history, reminder, crisis screen |
-| `src/components/provider/` | Records, record view, charts, overlay, markers, narrative log, keys, billing, print report |
+| `src/components/client/` | Disclosure, link, PIN, home, stepped check-in, history, settings, crisis screen |
+| `src/components/provider/` | Dashboard shell, overview, records, flagged entries, record view (tabs), charts, overlay, markers, journal, keys, billing, print report |
 | `tests/` | Vitest suites |
 
 To swap storage for a real API, write another `DataStore` implementation and change the one line in `src/data/index.ts`.

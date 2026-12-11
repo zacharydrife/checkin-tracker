@@ -35,7 +35,7 @@ export function KeysPanel() {
 
   return (
     <>
-      <div className="work-head">
+      <div className="page-head">
         <div>
           <h1>Access keys</h1>
           <p className="sub">Each key links one client's phone to one record, and works once.</p>
@@ -62,7 +62,7 @@ export function KeysPanel() {
         </div>
       )}
 
-      <div className="sheet table-scroll">
+      <div className="panel table-scroll">
         <table>
           <thead>
             <tr>

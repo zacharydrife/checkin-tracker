@@ -38,9 +38,8 @@ export function LinkDevice({ previouslyLinked }: { previouslyLinked: boolean }) 
   };
 
   return (
-    <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-      <h1 className="screen-title">Link this phone</h1>
-      <p className="screen-lede">Enter the provider code and access key from your counselor. A key works once.</p>
+    <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', flex: 1, gap: '1rem' }}>
+            <p className="screen-lede">Enter the provider code and access key from your counselor. A key works once.</p>
       {previouslyLinked && (
         <p className="alert" role="alert" style={{ marginBottom: '1rem' }}>
           The access key for this phone is no longer active. Ask your counselor for a new key.
@@ -86,7 +85,7 @@ export function LinkDevice({ previouslyLinked }: { previouslyLinked: boolean }) 
           )
         )}
       </div>
-      <div className="screen-actions">
+      <div className="push-down">
         <button className="btn block" type="submit" disabled={locked || !providerCode.trim() || !key.trim()}>
           Link phone
         </button>

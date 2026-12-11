@@ -9,10 +9,7 @@ export function History({ recordId }: { recordId: string }) {
 
   if (entries.length === 0) {
     return (
-      <>
-        <h1 className="screen-title">Past days</h1>
-        <p className="screen-lede">Your check-ins will appear here after you save the first one.</p>
-      </>
+      <p className="screen-lede">Your check-ins will appear here after you save the first one.</p>
     );
   }
 
@@ -23,8 +20,7 @@ export function History({ recordId }: { recordId: string }) {
   }
 
   return (
-    <>
-      <h1 className="screen-title">Past days</h1>
+    <div>
       {[...byMonth].map(([month, list]) => (
         <section key={month}>
           <h2 className="history-month">{formatMonth(month)}</h2>
@@ -54,6 +50,6 @@ export function History({ recordId }: { recordId: string }) {
           })}
         </section>
       ))}
-    </>
+    </div>
   );
 }

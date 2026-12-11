@@ -39,30 +39,30 @@ export function EntryCard({ entry, highlight = true }: { entry: Entry; highlight
 export function FlaggedPinned({ entries, wholeRecord = true }: { entries: Entry[]; wholeRecord?: boolean }) {
   if (entries.length === 0) return null;
   return (
-    <section className="flagged-box">
-      <h2>
-        <Icon name="flag" /> {entries.length} flagged {entries.length === 1 ? 'entry' : 'entries'}
-      </h2>
-      <p className="why">
-        The narrative contains a phrase from the configured list. Matching is by phrase only.{' '}
-        {wholeRecord ? 'Shown for the whole record, whatever range is selected.' : 'Shown for this period.'}
-      </p>
-      {entries.map((e) => (
-        <div key={e.id} className="entry-wrap" style={{ marginTop: '0.5rem' }}>
-          <div className="sheet">
-            <EntryCard entry={e} highlight={false} />
-          </div>
-        </div>
-      ))}
+    <section className="panel" style={{ borderColor: 'var(--brick)' }}>
+      <div className="panel-head" style={{ background: 'var(--brick-wash)', borderRadius: 'var(--r-lg) var(--r-lg) 0 0' }}>
+        <h2 className="flag-tag" style={{ fontSize: 'var(--t-md)' }}>
+          <Icon name="flag" /> Pinned: {entries.length} flagged {entries.length === 1 ? 'entry' : 'entries'}
+        </h2>
+        <span className="hint">
+          Phrase matching only.{' '}
+          {wholeRecord ? 'Shown for the whole record, whatever range is selected.' : 'Shown for this period.'}
+        </span>
+      </div>
+      <div className="log">
+        {entries.map((e) => (
+          <EntryCard key={e.id} entry={e} highlight={false} />
+        ))}
+      </div>
     </section>
   );
 }
 
 export function NarrativeLog({ entries, newestFirst }: { entries: Entry[]; newestFirst: boolean }) {
   const list = newestFirst ? entries.slice().reverse() : entries;
-  if (list.length === 0) return <p className="quiet sheet sheet-pad">No check-ins in this range.</p>;
+  if (list.length === 0) return <p className="empty">No check-ins in this range.</p>;
   return (
-    <div className="sheet log">
+    <div className="log">
       {list.map((e) => (
         <EntryCard key={e.id} entry={e} />
       ))}

@@ -36,7 +36,7 @@ export function PrintReport({
 
   return (
     <div className="stack">
-      <div className="work-head no-print">
+      <div className="page-head no-print">
         <button className="text-btn" onClick={onBack}>
           <Icon name="back" size={16} /> Back to record
         </button>
@@ -74,9 +74,8 @@ export function PrintReport({
             </p>
           </header>
           <Summary entries={entries} start={start} end={end} />
-          <div className="section" />
           <FlaggedPinned entries={inPeriod.filter((e) => e.flagged)} wholeRecord={false} />
-          <div className="section charts">
+          <div className="charts">
             {SCORED_ITEMS.map((item) => {
               const series = dailySeries(entries, item.id, start, end);
               return (
@@ -93,7 +92,7 @@ export function PrintReport({
             })}
           </div>
           {markersInPeriod.length > 0 && (
-            <section className="section">
+            <section>
               <h2>Event markers</h2>
               <ul className="small">
                 {markersInPeriod.map((m) => (
@@ -104,9 +103,11 @@ export function PrintReport({
               </ul>
             </section>
           )}
-          <section className="section">
+          <section>
             <h2 style={{ marginBottom: '0.75rem' }}>Narrative log ({inPeriod.length})</h2>
-            <NarrativeLog entries={inPeriod} newestFirst={false} />
+            <div className="panel">
+              <NarrativeLog entries={inPeriod} newestFirst={false} />
+            </div>
           </section>
         </div>
       )}

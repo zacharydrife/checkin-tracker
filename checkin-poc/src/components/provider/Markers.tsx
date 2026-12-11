@@ -16,14 +16,12 @@ export function Markers({ recordId }: { recordId: string }) {
   };
 
   return (
-    <section className="section">
-      <div className="section-head">
-        <div>
-          <h2>Event markers</h2>
-          <p className="quiet small">Dates you mark here appear as vertical lines on every chart.</p>
-        </div>
+    <section className="panel">
+      <div className="panel-head">
+        <h2>Event markers</h2>
+        <span className="hint">Dates you mark here appear as vertical lines on every chart.</span>
       </div>
-      <div className="sheet sheet-pad">
+      <div className="panel-body">
         <form className="marker-form" onSubmit={add}>
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Marker date" />
           <input type="text" value={label} maxLength={40} onChange={(e) => setLabel(e.target.value)} aria-label="Marker label" />
@@ -36,7 +34,7 @@ export function Markers({ recordId }: { recordId: string }) {
             No markers yet. Add one for a session, a medication change, or anything else worth lining up with the charts.
           </p>
         ) : (
-          <div className="marker-list">
+          <div className="chips" style={{ marginTop: '0.85rem' }}>
             {markers
               .slice()
               .reverse()

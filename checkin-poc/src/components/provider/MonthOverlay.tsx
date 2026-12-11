@@ -25,11 +25,11 @@ export function MonthOverlay({ entries }: { entries: Entry[] }) {
     setMonths((cur) => (cur.includes(m) ? cur.filter((x) => x !== m) : cur.length >= MAX_MONTHS ? cur : [...cur, m]));
 
   return (
-    <section className="section">
-      <div className="section-head">
+    <section className="panel">
+      <div className="panel-head">
         <div>
           <h2>Month over month</h2>
-          <p className="quiet small">One item, several months, lined up by day of the month.</p>
+          <p className="hint">One item, several months, lined up by day of the month.</p>
         </div>
         <div className="toolbar">
           <label className="check">
@@ -47,7 +47,7 @@ export function MonthOverlay({ entries }: { entries: Entry[] }) {
           </button>
         </div>
       </div>
-      <div className="sheet sheet-pad">
+      <div className="panel-body">
       <div className="chips" role="group" aria-label="Months" style={{ marginBottom: '1rem' }}>
         {available.map((m) => (
           <label key={m} className="chip">

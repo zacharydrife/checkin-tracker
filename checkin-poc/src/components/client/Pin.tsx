@@ -70,7 +70,7 @@ export function PinSetup({ onDone }: { onDone: () => void }) {
 
   return (
     <>
-      <h1 className="screen-title">{first === null ? 'Choose a PIN' : 'Enter it again'}</h1>
+      <h2 className="screen-title">{first === null ? 'Choose a PIN' : 'Enter it again'}</h2>
       <p className="screen-lede">You will enter these 4 digits each time you open the app.</p>
       <PinPad
         value={value}
@@ -100,7 +100,7 @@ export function PinEntry({ onUnlock }: { onUnlock: () => void }) {
 
   return (
     <>
-      <h1 className="screen-title">Enter your PIN</h1>
+      <h2 className="screen-title">Enter your PIN</h2>
       <PinPad value={value} onChange={change} error={error} message={error ? 'Incorrect PIN. Try again.' : ''} />
     </>
   );
