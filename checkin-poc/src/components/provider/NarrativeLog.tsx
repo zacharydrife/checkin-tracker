@@ -39,8 +39,8 @@ export function EntryCard({ entry, highlight = true }: { entry: Entry; highlight
 export function FlaggedPinned({ entries, wholeRecord = true }: { entries: Entry[]; wholeRecord?: boolean }) {
   if (entries.length === 0) return null;
   return (
-    <section className="panel" style={{ borderColor: 'var(--brick)' }}>
-      <div className="panel-head" style={{ background: 'var(--brick-wash)', borderRadius: 'var(--r-lg) var(--r-lg) 0 0' }}>
+    <section className="panel" style={{ borderColor: 'var(--alert)' }}>
+      <div className="panel-head" style={{ background: 'var(--alert-wash)', borderRadius: 'var(--r-lg) var(--r-lg) 0 0' }}>
         <h2 className="flag-tag" style={{ fontSize: 'var(--t-md)' }}>
           <Icon name="flag" /> Pinned: {entries.length} flagged {entries.length === 1 ? 'entry' : 'entries'}
         </h2>
