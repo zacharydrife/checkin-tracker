@@ -413,3 +413,7 @@ tr.flagged td:first-child { box-shadow: inset 3px 0 0 var(--brick); }
   .demo-bar .seg button { padding: 0.35rem 0.7rem; font-size: var(--t-sm); }
 }
 .billed { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin-top: 0.75rem; font-size: var(--t-sm); color: var(--ink-2); }
+.open-row td { white-space: nowrap; }
+@media (max-width: 860px) {
+  .portal { grid-template-rows: auto 1fr; }
+}
