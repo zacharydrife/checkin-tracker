@@ -3,12 +3,14 @@ import { BANNER_TEXT } from './config';
 import { useStore } from './data';
 import { ClientApp } from './components/client/ClientApp';
 import { ProviderPortal } from './components/provider/ProviderPortal';
+import { useTheme } from './hooks/useTheme';
 
 type Side = 'client' | 'provider';
 
 export default function App() {
   const store = useStore();
   const [side, setSide] = useState<Side>('client');
+  const [theme, setTheme] = useTheme();
   // Bumped on reset so both views remount from scratch (and the client PIN is asked again).
   const [generation, setGeneration] = useState(0);
 
@@ -34,9 +36,18 @@ export default function App() {
             </button>
           ))}
         </div>
-        <button className="btn secondary small" onClick={reset}>
-          Reset demo data
-        </button>
+        <div className="demo-actions">
+          <div className="seg small-seg" role="group" aria-label="Theme">
+            {(['light', 'dark'] as const).map((t) => (
+              <button key={t} aria-pressed={theme === t} onClick={() => setTheme(t)}>
+                {t === 'light' ? 'Light' : 'Dark'}
+              </button>
+            ))}
+          </div>
+          <button className="btn secondary small" onClick={reset}>
+            Reset demo data
+          </button>
+        </div>
       </div>
       <main key={`${side}-${generation}`}>{side === 'client' ? <ClientApp /> : <ProviderPortal />}</main>
     </>

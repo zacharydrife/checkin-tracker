@@ -13,10 +13,10 @@ function read(): ChartColors {
 export function useChartColors(): ChartColors {
   const [colors, setColors] = useState(read);
   useEffect(() => {
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const update = () => setColors(read());
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
+    // Re-read when the theme switch changes data-theme on <html>.
+    const observer = new MutationObserver(() => setColors(read()));
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => observer.disconnect();
   }, []);
   return colors;
 }

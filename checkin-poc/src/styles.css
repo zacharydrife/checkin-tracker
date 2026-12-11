@@ -59,8 +59,9 @@
   color: var(--ink);
 }
 
-@media screen and (prefers-color-scheme: dark) {
-  :root {
+/* Dark theme is chosen with the switch in the demo bar, not the device setting. */
+@media screen {
+  :root[data-theme='dark'] {
     color-scheme: dark;
     --bg: #0f1623;
     --paper: #172131;
@@ -474,3 +475,5 @@ tr.flagged td:first-child { box-shadow: inset 3px 0 0 var(--alert); }
   .entry, .chart, .panel { break-inside: avoid; }
 }
 .stack { display: grid; gap: 1.25rem; }
+.demo-actions { display: flex; align-items: center; gap: 0.6rem; }
+.seg.small-seg button { padding: 0.25rem 0.7rem; font-size: var(--t-sm); }
