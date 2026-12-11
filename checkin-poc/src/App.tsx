@@ -38,9 +38,14 @@ export default function App() {
         </div>
         <div className="demo-actions">
           <div className="seg small-seg" role="group" aria-label="Theme">
-            {(['light', 'dark'] as const).map((t) => (
-              <button key={t} aria-pressed={theme === t} onClick={() => setTheme(t)}>
-                {t === 'light' ? 'Light' : 'Dark'}
+            {(['auto', 'light', 'dark'] as const).map((t) => (
+              <button
+                key={t}
+                aria-pressed={theme === t}
+                onClick={() => setTheme(t)}
+                title={t === 'auto' ? 'Match this device' : undefined}
+              >
+                {t === 'auto' ? 'Auto' : t === 'light' ? 'Light' : 'Dark'}
               </button>
             ))}
           </div>

@@ -1,26 +1,42 @@
 import { useEffect, useState } from 'react';
 
-export type Theme = 'light' | 'dark';
+export type ThemeChoice = 'auto' | 'light' | 'dark';
 const KEY = 'checkin-poc:theme';
 
-function stored(): Theme {
+function stored(): ThemeChoice {
   try {
-    return localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light';
+    const v = localStorage.getItem(KEY);
+    return v === 'light' || v === 'dark' ? v : 'auto';
   } catch {
-    return 'light';
+    return 'auto';
   }
 }
 
-/** Light by default; the viewer's choice is remembered in this browser only. */
-export function useTheme(): [Theme, (t: Theme) => void] {
-  const [theme, setTheme] = useState<Theme>(stored);
+const systemDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+/**
+ * Follows the device setting until the viewer picks Light or Dark; that choice is
+ * remembered in this browser only. Applies the result as data-theme on <html>.
+ */
+export function useTheme(): [ThemeChoice, (t: ThemeChoice) => void] {
+  const [choice, setChoice] = useState<ThemeChoice>(stored);
+
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
+    const apply = () => {
+      document.documentElement.dataset.theme = choice === 'auto' ? (systemDark() ? 'dark' : 'light') : choice;
+    };
+    apply();
     try {
-      localStorage.setItem(KEY, theme);
+      if (choice === 'auto') localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, choice);
     } catch {
       // Storage blocked: the switch still works for this visit.
     }
-  }, [theme]);
-  return [theme, setTheme];
+    if (choice !== 'auto') return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
+  }, [choice]);
+
+  return [choice, setChoice];
 }

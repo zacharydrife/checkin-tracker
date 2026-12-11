@@ -1,4 +1,5 @@
 import { LocalStorageDataStore, MemoryStorage } from '../src/data/localStorageStore';
+import { SCORED_ITEMS } from '../src/config';
 import type { EntryInput } from '../src/data/types';
 
 /** Local noon on 2026-12-10 unless overridden. */
@@ -8,8 +9,14 @@ export function freshStore(now = at()) {
   return new LocalStorageDataStore(new MemoryStorage(), now);
 }
 
+/** A complete valid score set: 1 on every 0-4 item, 7 hours slept. */
+export function scores(overrides: Partial<EntryInput['scores']> = {}): EntryInput['scores'] {
+  const base = Object.fromEntries(SCORED_ITEMS.map((i) => [i.id, i.severity ? 1 : 7])) as EntryInput['scores'];
+  return { ...base, ...overrides };
+}
+
 export function input(narrative = '', overrides: Partial<EntryInput['scores']> = {}): EntryInput {
-  return { scores: { mood: 5, stress: 5, sleepQuality: 5, hoursSlept: 7, ...overrides }, copingSkill: true, narrative };
+  return { scores: scores(overrides), answers: { substanceUse: false, copingSkill: true }, narrative };
 }
 
 export function unredeemedKey(store: LocalStorageDataStore) {

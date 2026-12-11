@@ -1,4 +1,4 @@
-import { NARRATIVE_ITEM, REDEEM_LOCKOUT_MS, REDEEM_MAX_FAILED_ATTEMPTS, SCALE_VERSION, SCORED_ITEMS } from '../config';
+import { BINARY_ITEMS, NARRATIVE_ITEM, REDEEM_LOCKOUT_MS, REDEEM_MAX_FAILED_ATTEMPTS, SCALE_VERSION, SCORED_ITEMS } from '../config';
 import { containsCrisisPhrase } from '../lib/crisis';
 import { monthKeyOf, toDateKey } from '../lib/dates';
 import { generateKeyCode, normalizeKeyInput, normalizeProviderCode } from '../lib/keys';
@@ -13,7 +13,8 @@ export interface KeyValueStorage {
   removeItem(key: string): void;
 }
 
-export const STORAGE_KEY = 'checkin-poc:state:v1';
+// v2: DSM-5-TR aligned items (scale version 2). Older demo data is replaced by a fresh seed.
+export const STORAGE_KEY = 'checkin-poc:state:v2';
 
 export function validateEntryInput(input: EntryInput): void {
   for (const item of SCORED_ITEMS) {
@@ -22,6 +23,9 @@ export function validateEntryInput(input: EntryInput): void {
     if (typeof v !== 'number' || v < item.min || v > item.max || !onStep) {
       throw new Error(`${item.label} must be between ${item.min} and ${item.max} in steps of ${item.step}`);
     }
+  }
+  for (const item of BINARY_ITEMS) {
+    if (typeof input.answers?.[item.id] !== 'boolean') throw new Error(`${item.label} needs a yes or no answer`);
   }
   if (input.narrative.length > NARRATIVE_ITEM.maxLength) {
     throw new Error(`Narrative is limited to ${NARRATIVE_ITEM.maxLength} characters`);
@@ -244,7 +248,7 @@ export class LocalStorageDataStore implements DataStore {
 
   getEntryForDate(recordId: string, date: string) {
     const e = this.state.entries.find((x) => x.recordId === recordId && x.date === date);
-    return e ? { ...e, scores: { ...e.scores } } : null;
+    return e ? { ...e, scores: { ...e.scores }, answers: { ...e.answers } } : null;
   }
 
   saveTodayEntry(recordId: string, input: EntryInput, now: Date = new Date()) {
@@ -256,7 +260,7 @@ export class LocalStorageDataStore implements DataStore {
     if (entry) {
       Object.assign(entry, {
         scores: { ...input.scores },
-        copingSkill: input.copingSkill,
+        answers: { ...input.answers },
         narrative: input.narrative,
         updatedAt: stamp,
         scaleVersion: SCALE_VERSION,
@@ -272,7 +276,7 @@ export class LocalStorageDataStore implements DataStore {
         updatedAt: stamp,
         scaleVersion: SCALE_VERSION,
         scores: { ...input.scores },
-        copingSkill: input.copingSkill,
+        answers: { ...input.answers },
         narrative: input.narrative,
         flagged,
       };

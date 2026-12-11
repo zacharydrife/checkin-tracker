@@ -6,7 +6,8 @@ import type { SeriesPoint } from '../../lib/stats';
 import { useChartColors } from '../../hooks/useChartColors';
 
 export function axisTicks(item: ScoredItem): number[] {
-  const step = item.max - item.min <= 9 ? 3 : 2;
+  const span = item.max - item.min;
+  const step = span <= 4 ? 1 : span <= 9 ? 3 : 2;
   const ticks: number[] = [];
   for (let v = item.min; v <= item.max; v += step) ticks.push(v);
   return ticks;

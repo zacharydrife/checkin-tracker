@@ -4,8 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>
-      // Apply the saved theme before first paint; light unless the viewer chose dark.
-      try { if (localStorage.getItem('checkin-poc:theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+      // Apply the theme before first paint: the viewer's saved choice, else the device setting.
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('checkin-poc:theme'); } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      })();
     </script>
     <title>Check-in Tracker (Demo)</title>
   </head>

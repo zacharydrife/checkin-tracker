@@ -86,7 +86,7 @@ export function PrintReport({
                   rolling={showAvg ? rollingAverage(series, 7) : null}
                   markers={markers}
                   width={680}
-                  height={200}
+                  height={150}
                 />
               );
             })}

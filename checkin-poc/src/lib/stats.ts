@@ -69,3 +69,12 @@ export function monthOverlay(entries: readonly Entry[], item: ScoredItemId, mont
 export function monthsWithEntries(entries: readonly Entry[]): string[] {
   return [...new Set(entries.map((e) => e.date.slice(0, 7)))].sort();
 }
+
+/**
+ * Days in [start, end] with an entry whose rating is at or above `threshold`.
+ * A count under a disclosed rule; it does not judge whether any criterion is met.
+ */
+export function daysAtOrAbove(entries: readonly Entry[], item: ScoredItemId, threshold: number, start: string, end: string) {
+  const inRange = entries.filter((e) => e.date >= start && e.date <= end);
+  return { count: inRange.filter((e) => e.scores[item] >= threshold).length, answered: inRange.length };
+}

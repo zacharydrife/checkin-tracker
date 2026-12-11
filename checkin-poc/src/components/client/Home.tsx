@@ -3,6 +3,7 @@ import { formatMonth, monthBounds, monthKeyOf, parseDateKey, toDateKey } from '.
 import { recordStartDate } from '../../lib/records';
 import { useNow } from '../../hooks/useNow';
 import { DayMarks } from '../DayMarks';
+import { STEPS } from './CheckInFlow';
 import { Icon } from '../Icon';
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
@@ -41,7 +42,7 @@ export function Home({ recordId, onStart, onSettings }: { recordId: string; onSt
       ) : (
         <section className="today-card">
           <h2>Today's check-in</h2>
-          <p>Six short questions. About a minute.</p>
+          <p>{STEPS.length} short screens. About two minutes.</p>
           <button className="btn block" onClick={onStart}>
             Start check-in
           </button>

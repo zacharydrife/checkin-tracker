@@ -1,4 +1,4 @@
-import { COPING_ITEM, SCORED_ITEMS } from '../../config';
+import { BINARY_ITEMS, SCORED_ITEMS } from '../../config';
 import { useStore } from '../../data';
 import { formatMonth, monthKeyOf, parseDateKey } from '../../lib/dates';
 import type { Entry } from '../../data/types';
@@ -39,9 +39,11 @@ export function History({ recordId }: { recordId: string }) {
                         {i.label} <b>{e.scores[i.id]}</b>
                       </span>
                     ))}
-                    <span>
-                      {COPING_ITEM.label} <b>{e.copingSkill ? 'yes' : 'no'}</b>
-                    </span>
+                    {BINARY_ITEMS.map((b) => (
+                      <span key={b.id}>
+                        {b.label} <b>{e.answers[b.id] ? 'yes' : 'no'}</b>
+                      </span>
+                    ))}
                   </div>
                   {e.narrative && <p className="narrative">{e.narrative}</p>}
                 </div>

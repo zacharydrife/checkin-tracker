@@ -6,12 +6,12 @@ describe('daily entries', () => {
   it('one entry per calendar day, editable the same day, new entry after midnight', () => {
     const store = freshStore();
     const k = unredeemedKey(store);
-    store.saveTodayEntry(k.recordId, input('morning', { mood: 3 }), at(2026, 12, 10, 8));
-    store.saveTodayEntry(k.recordId, input('evening', { mood: 7 }), at(2026, 12, 10, 23, 59, 59));
+    store.saveTodayEntry(k.recordId, input('morning', { depressedMood: 3 }), at(2026, 12, 10, 8));
+    store.saveTodayEntry(k.recordId, input('evening', { depressedMood: 0 }), at(2026, 12, 10, 23, 59, 59));
     let entries = store.listEntries(k.recordId);
     expect(entries).toHaveLength(1);
     expect(entries[0]).toMatchObject({ date: '2026-12-10', narrative: 'evening', scaleVersion: SCALE_VERSION });
-    expect(entries[0].scores.mood).toBe(7);
+    expect(entries[0].scores.depressedMood).toBe(0);
 
     store.saveTodayEntry(k.recordId, input('next day'), at(2026, 12, 11, 0, 0, 1));
     entries = store.listEntries(k.recordId);
@@ -22,7 +22,12 @@ describe('daily entries', () => {
   it('rejects out-of-range values and over-long narratives', () => {
     const store = freshStore();
     const k = unredeemedKey(store);
-    expect(() => store.saveTodayEntry(k.recordId, input('', { mood: 11 }), at())).toThrow();
+    expect(() => store.saveTodayEntry(k.recordId, input('', { depressedMood: 5 }), at())).toThrow();
+    expect(() => store.saveTodayEntry(k.recordId, input('', { anxious: -1 }), at())).toThrow();
+    expect(() => store.saveTodayEntry(k.recordId, input('', { worry: 2.5 }), at())).toThrow();
+    expect(() =>
+      store.saveTodayEntry(k.recordId, { ...input(''), answers: { substanceUse: true } as never }, at()),
+    ).toThrow();
     expect(() => store.saveTodayEntry(k.recordId, input('', { hoursSlept: 7.25 }), at())).toThrow();
     expect(() => store.saveTodayEntry(k.recordId, input('x'.repeat(1001)), at())).toThrow();
     expect(() => store.saveTodayEntry(k.recordId, input('x'.repeat(1000), { hoursSlept: 14 }), at())).not.toThrow();

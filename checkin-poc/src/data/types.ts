@@ -1,4 +1,4 @@
-import type { ScoredItemId } from '../config';
+import type { BinaryItemId, ScoredItemId } from '../config';
 
 export type KeyStatus = 'unredeemed' | 'active' | 'revoked';
 
@@ -27,7 +27,8 @@ export interface AccessKey {
 
 export interface EntryInput {
   scores: Record<ScoredItemId, number>;
-  copingSkill: boolean;
+  /** Yes/no items such as substance use and coping skill. */
+  answers: Record<BinaryItemId, boolean>;
   narrative: string;
 }
 

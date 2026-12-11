@@ -1,5 +1,15 @@
 import { useState } from 'react';
-import { COPING_ITEM, NARRATIVE_ITEM, SCORED_ITEMS, type ScoredItem, type ScoredItemId } from '../../config';
+import {
+  BINARY_ITEMS,
+  DOMAINS,
+  NARRATIVE_ITEM,
+  SCORED_ITEMS,
+  SEVERITY_ANCHORS,
+  type BinaryItemId,
+  type DomainId,
+  type ScoredItem,
+  type ScoredItemId,
+} from '../../config';
 import { useStore } from '../../data';
 import { formatMonth, monthKeyOf, toDateKey } from '../../lib/dates';
 import { useNow } from '../../hooks/useNow';
@@ -7,15 +17,66 @@ import { Icon } from '../Icon';
 import { CrisisScreen } from './CrisisScreen';
 
 type Scores = Partial<Record<ScoredItemId, number>>;
-type Step = { kind: 'item'; item: ScoredItem } | { kind: 'coping' } | { kind: 'narrative' };
+type Answers = Partial<Record<BinaryItemId, boolean>>;
+type Step = { kind: 'domain'; id: DomainId; title: string; intro: string; items: ScoredItem[] } | { kind: 'yesno' } | { kind: 'narrative' };
 
-const STEPS: Step[] = [...SCORED_ITEMS.map((item) => ({ kind: 'item' as const, item })), { kind: 'coping' }, { kind: 'narrative' }];
+/** One screen per symptom domain, then the yes/no questions, then the optional note. */
+export const STEPS: Step[] = [
+  ...DOMAINS.map((d) => ({ kind: 'domain' as const, id: d.id, title: d.label, intro: d.intro, items: SCORED_ITEMS.filter((i) => i.domain === d.id) })),
+  { kind: 'yesno' },
+  { kind: 'narrative' },
+];
 
 const range = (item: ScoredItem) => {
   const out: number[] = [];
   for (let v = item.min; v <= item.max; v += item.step) out.push(v);
   return out;
 };
+
+function SeverityRow({ item, value, onChange }: { item: ScoredItem; value?: number; onChange: (v: number) => void }) {
+  const id = `q-${item.id}`;
+  return (
+    <div className="sev-row">
+      <p className="sev-prompt" id={id}>
+        {item.prompt}
+      </p>
+      <div className="sev-scale" role="radiogroup" aria-labelledby={id}>
+        {range(item).map((v) => (
+          <button
+            key={v}
+            type="button"
+            role="radio"
+            aria-checked={value === v}
+            aria-label={`${v}, ${SEVERITY_ANCHORS[v]}`}
+            onClick={() => onChange(v)}
+          >
+            <span className="n">{v}</span>
+            <span className="w">{SEVERITY_ANCHORS[v]}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function HoursRow({ item, value, onChange }: { item: ScoredItem; value?: number; onChange: (v: number) => void }) {
+  const id = `q-${item.id}`;
+  return (
+    <div className="sev-row">
+      <p className="sev-prompt" id={id}>
+        {item.prompt}
+      </p>
+      {/* Every value is shown and none is preselected, so no number is suggested. */}
+      <div className="hour-grid" role="radiogroup" aria-labelledby={id}>
+        {range(item).map((v) => (
+          <button key={v} type="button" role="radio" aria-label={`${v} hours`} aria-checked={value === v} onClick={() => onChange(v)}>
+            {v}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function CheckInFlow({ recordId, onExit, onHistory }: { recordId: string; onExit: () => void; onHistory: () => void }) {
   const store = useStore();
@@ -25,7 +86,7 @@ export function CheckInFlow({ recordId, onExit, onHistory }: { recordId: string;
   const [formDate, setFormDate] = useState(today);
   const [step, setStep] = useState(0);
   const [scores, setScores] = useState<Scores>(existing?.scores ?? {});
-  const [coping, setCoping] = useState<boolean | null>(existing?.copingSkill ?? null);
+  const [answers, setAnswers] = useState<Answers>(existing?.answers ?? {});
   const [narrative, setNarrative] = useState(existing?.narrative ?? '');
   const [saved, setSaved] = useState(false);
   const [showCrisis, setShowCrisis] = useState(false);
@@ -36,21 +97,26 @@ export function CheckInFlow({ recordId, onExit, onHistory }: { recordId: string;
     setFormDate(today);
     setStep(0);
     setScores({});
-    setCoping(null);
+    setAnswers({});
     setNarrative('');
     setSaved(false);
   }
 
   const current = STEPS[step];
-  const answered =
-    current.kind === 'item' ? scores[current.item.id] !== undefined : current.kind === 'coping' ? coping !== null : true;
+  const complete =
+    current.kind === 'domain'
+      ? current.items.every((i) => scores[i.id] !== undefined)
+      : current.kind === 'yesno'
+        ? BINARY_ITEMS.every((b) => answers[b.id] !== undefined)
+        : true;
   const last = step === STEPS.length - 1;
+  const setScore = (id: ScoredItemId, v: number) => setScores((s) => ({ ...s, [id]: v }));
 
   const save = () => {
     try {
       const { flagged } = store.saveTodayEntry(recordId, {
         scores: scores as Record<ScoredItemId, number>,
-        copingSkill: coping!,
+        answers: answers as Record<BinaryItemId, boolean>,
         narrative,
       });
       setSaved(true);
@@ -102,72 +168,47 @@ export function CheckInFlow({ recordId, onExit, onHistory }: { recordId: string;
             <span style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
           </div>
           <p className="step-count">
-            Question {step + 1} of {STEPS.length}
+            Step {step + 1} of {STEPS.length}
           </p>
         </div>
 
-        {current.kind === 'item' && (
-          <div>
-            <h2 className="step-q" id="q">
-              {current.item.prompt}
-            </h2>
-            {current.item.step === 1 ? (
-              <>
-                <div className="scale-grid" role="radiogroup" aria-labelledby="q">
-                  {range(current.item).map((v) => (
-                    <button
-                      key={v}
-                      type="button"
-                      role="radio"
-                      aria-checked={scores[current.item.id] === v}
-                      onClick={() => setScores((s) => ({ ...s, [current.item.id]: v }))}
-                    >
-                      {v}
-                    </button>
-                  ))}
-                </div>
-                <div className="anchors">
-                  <span>{current.item.lowAnchor}</span>
-                  <span>{current.item.highAnchor}</span>
-                </div>
-              </>
-            ) : (
-              <>
-                <p className="screen-lede" style={{ marginBottom: '0.75rem' }}>
-                  Hours
-                </p>
-                {/* Every value is shown and none is preselected, so no number is suggested. */}
-                <div className="hour-grid" role="radiogroup" aria-labelledby="q">
-                  {range(current.item).map((v) => (
-                    <button
-                      key={v}
-                      type="button"
-                      role="radio"
-                      aria-label={`${v} hours`}
-                      aria-checked={scores[current.item.id] === v}
-                      onClick={() => setScores((s) => ({ ...s, [current.item.id]: v }))}
-                    >
-                      {v}
-                    </button>
-                  ))}
-                </div>
-              </>
+        {current.kind === 'domain' && (
+          <div className="stack-sm">
+            <h2 className="step-q">{current.title}</h2>
+            <p className="screen-lede">{current.intro}</p>
+            {current.items.map((item) =>
+              item.severity ? (
+                <SeverityRow key={item.id} item={item} value={scores[item.id]} onChange={(v) => setScore(item.id, v)} />
+              ) : (
+                <HoursRow key={item.id} item={item} value={scores[item.id]} onChange={(v) => setScore(item.id, v)} />
+              ),
             )}
           </div>
         )}
 
-        {current.kind === 'coping' && (
-          <div>
-            <h2 className="step-q" id="q">
-              {COPING_ITEM.prompt}
-            </h2>
-            <div className="yn" role="radiogroup" aria-labelledby="q">
-              {[true, false].map((v) => (
-                <button key={String(v)} type="button" role="radio" aria-checked={coping === v} onClick={() => setCoping(v)}>
-                  {v ? 'Yes' : 'No'}
-                </button>
-              ))}
-            </div>
+        {current.kind === 'yesno' && (
+          <div className="stack-sm">
+            <h2 className="step-q">Today</h2>
+            {BINARY_ITEMS.map((b) => (
+              <div key={b.id} className="sev-row">
+                <p className="sev-prompt" id={`q-${b.id}`}>
+                  {b.prompt}
+                </p>
+                <div className="yn" role="radiogroup" aria-labelledby={`q-${b.id}`}>
+                  {[true, false].map((v) => (
+                    <button
+                      key={String(v)}
+                      type="button"
+                      role="radio"
+                      aria-checked={answers[b.id] === v}
+                      onClick={() => setAnswers((a) => ({ ...a, [b.id]: v }))}
+                    >
+                      {v ? 'Yes' : 'No'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         )}
 
@@ -199,7 +240,7 @@ export function CheckInFlow({ recordId, onExit, onHistory }: { recordId: string;
               {existing ? 'Save changes' : 'Save check-in'}
             </button>
           ) : (
-            <button className="btn" disabled={!answered} onClick={() => setStep(step + 1)}>
+            <button className="btn" disabled={!complete} onClick={() => setStep(step + 1)}>
               Next
             </button>
           )}

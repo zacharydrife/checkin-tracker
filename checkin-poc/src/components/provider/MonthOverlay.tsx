@@ -12,7 +12,7 @@ const MAX_MONTHS = 6;
 export function MonthOverlay({ entries }: { entries: Entry[] }) {
   const c = useChartColors();
   const available = useMemo(() => monthsWithEntries(entries), [entries]);
-  const [itemId, setItemId] = useState<ScoredItemId>('mood');
+  const [itemId, setItemId] = useState<ScoredItemId>('depressedMood');
   const [months, setMonths] = useState<string[]>(() => available.slice(-2));
   const [asTable, setAsTable] = useState(false);
   const item = SCORED_ITEMS.find((i) => i.id === itemId)!;

@@ -2,12 +2,51 @@
 // scale version, crisis phrases and message, and billing price all live here.
 
 /** Bump whenever item wording or ranges change. Stored on every entry. */
-export const SCALE_VERSION = 1;
+export const SCALE_VERSION = 2;
 
-export type ScoredItemId = 'mood' | 'stress' | 'sleepQuality' | 'hoursSlept';
+/*
+ * Check-in items, grouped by the DSM-5-TR symptom domain each relates to.
+ * Wording is original to this demo. It is not the DSM-5-TR Cross-Cutting Symptom
+ * Measure, the PHQ-9, or the GAD-7, and it has not been validated. `dsmRef` is a
+ * short pointer for the clinician, not quoted criteria text.
+ */
+
+export type DomainId = 'mood' | 'anxiety' | 'activation' | 'sleep';
+
+export const DOMAINS: readonly { id: DomainId; label: string; intro: string }[] = [
+  { id: 'mood', label: 'Mood', intro: 'How much did each of these bother you today?' },
+  { id: 'anxiety', label: 'Anxiety and irritability', intro: 'How much did each of these bother you today?' },
+  { id: 'activation', label: 'Energy, appetite, and focus', intro: 'How much did each of these bother you today?' },
+  { id: 'sleep', label: 'Sleep', intro: 'About last night.' },
+];
+
+/** 0-4 severity scale used by every rated item. */
+export const SEVERITY_ANCHORS = ['None', 'Slight', 'Mild', 'Moderate', 'Severe'] as const;
+
+/**
+ * Provider reference counts use "days rated at or above this value".
+ * 2 = Mild. A disclosed counting rule, not a clinical cutoff.
+ */
+export const REFERENCE_THRESHOLD = 2;
+/** Window for the "recent days" count, matching the common two-week duration in DSM-5-TR criteria. */
+export const REFERENCE_WINDOW_DAYS = 14;
+
+export type ScoredItemId =
+  | 'depressedMood'
+  | 'anhedonia'
+  | 'anxious'
+  | 'worry'
+  | 'irritable'
+  | 'lowEnergy'
+  | 'highEnergy'
+  | 'appetite'
+  | 'concentration'
+  | 'sleepProblems'
+  | 'hoursSlept';
 
 export interface ScoredItem {
   id: ScoredItemId;
+  domain: DomainId;
   /** Short label used on charts and tables. */
   label: string;
   /** Question shown to the client. */
@@ -15,57 +54,59 @@ export interface ScoredItem {
   min: number;
   max: number;
   step: number;
-  lowAnchor?: string;
-  highAnchor?: string;
   unit?: string;
+  /** Related DSM-5-TR criteria, as short references for the clinician. */
+  dsmRef: string;
+  /** False for counts like hours slept, where "at or above Mild" has no meaning. */
+  severity: boolean;
 }
 
+const rated = (id: ScoredItemId, domain: DomainId, label: string, prompt: string, dsmRef: string): ScoredItem => ({
+  id,
+  domain,
+  label,
+  prompt,
+  min: 0,
+  max: 4,
+  step: 1,
+  dsmRef,
+  severity: true,
+});
+
 export const SCORED_ITEMS: readonly ScoredItem[] = [
-  {
-    id: 'mood',
-    label: 'Mood',
-    prompt: 'Mood today',
-    min: 1,
-    max: 10,
-    step: 1,
-    lowAnchor: '1 = lowest',
-    highAnchor: '10 = highest',
-  },
-  {
-    id: 'stress',
-    label: 'Stress',
-    prompt: 'Stress today',
-    min: 1,
-    max: 10,
-    step: 1,
-    lowAnchor: '1 = lowest',
-    highAnchor: '10 = highest',
-  },
-  {
-    id: 'sleepQuality',
-    label: 'Sleep quality',
-    prompt: 'Sleep quality',
-    min: 1,
-    max: 10,
-    step: 1,
-    lowAnchor: '1 = lowest',
-    highAnchor: '10 = highest',
-  },
+  rated('depressedMood', 'mood', 'Depressed mood', 'Feeling down, sad, or hopeless', 'MDD A1; PDD A'),
+  rated('anhedonia', 'mood', 'Loss of interest', 'Little interest or pleasure in things', 'MDD A2'),
+  rated('anxious', 'anxiety', 'Anxiety', 'Feeling nervous, anxious, or on edge', 'GAD A; Panic disorder'),
+  rated('worry', 'anxiety', 'Worry', 'Worry that was hard to control', 'GAD A, B'),
+  rated('irritable', 'anxiety', 'Irritability', 'Feeling irritable or easily angered', 'GAD C4; Manic/hypomanic episode A'),
+  rated('lowEnergy', 'activation', 'Low energy', 'Tired or low on energy', 'MDD A6; GAD C2'),
+  rated('highEnergy', 'activation', 'Elevated energy', 'Unusually energetic, talkative, or driven', 'Manic/hypomanic episode A, B'),
+  rated('appetite', 'activation', 'Appetite change', 'Eating much more or much less than usual', 'MDD A3'),
+  rated('concentration', 'activation', 'Concentration', 'Trouble concentrating or making decisions', 'MDD A8; GAD C3; Manic episode B5'),
+  rated('sleepProblems', 'sleep', 'Sleep problems', 'Trouble falling asleep, staying asleep, or sleeping too much', 'MDD A4; GAD C6; Insomnia disorder A'),
   {
     id: 'hoursSlept',
+    domain: 'sleep',
     label: 'Hours slept',
     prompt: 'Hours slept',
     min: 0,
     max: 14,
     step: 0.5,
     unit: 'h',
+    dsmRef: 'MDD A4; Manic episode B2 (decreased need for sleep)',
+    severity: false,
   },
 ];
 
-export const COPING_ITEM = {
-  label: 'Coping skill used',
-  prompt: 'Used a coping skill today?',
-} as const;
+export type BinaryItemId = 'substanceUse' | 'copingSkill';
+
+export const BINARY_ITEMS: readonly { id: BinaryItemId; label: string; prompt: string; dsmRef: string | null }[] = [
+  { id: 'substanceUse', label: 'Alcohol or drug use', prompt: 'Did you use alcohol or other drugs today?', dsmRef: 'Substance-related disorders' },
+  { id: 'copingSkill', label: 'Coping skill used', prompt: 'Did you use a coping skill today?', dsmRef: null },
+];
+
+export const DSM_NOTE =
+  'Self-reported daily ratings, shown as entered with counts and averages. DSM-5-TR references point to related criteria for the clinician. The software does not assess whether any criterion is met and does not suggest a diagnosis.';
 
 export const NARRATIVE_ITEM = {
   prompt: 'What happened today?',

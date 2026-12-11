@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { SCORED_ITEMS } from '../../config';
+import { DOMAINS, SCORED_ITEMS } from '../../config';
 import { useStore } from '../../data';
 import type { AccessKey } from '../../data/types';
 import { formatDate, toDateKey } from '../../lib/dates';
@@ -148,14 +148,32 @@ export function RecordView({
             </div>
             <Summary entries={entries} start={start} end={end} />
           </section>
-          <div className="charts">
-            {SCORED_ITEMS.map((item) => {
-              const series = dailySeries(entries, item.id, start, end);
-              return (
-                <ItemChart key={item.id} item={item} series={series} rolling={showAvg ? rollingAverage(series, 7) : null} markers={markers} />
-              );
-            })}
-          </div>
+          {DOMAINS.map((d) => {
+            const items = SCORED_ITEMS.filter((i) => i.domain === d.id);
+            return (
+              <section key={d.id} className="stack">
+                <div className="domain-head">
+                  <h2>{d.label}</h2>
+                  <span className="faint">{d.id === 'sleep' ? 'Sleep problems 0 to 4; hours as entered' : 'Daily ratings, 0 to 4'}</span>
+                </div>
+                <div className={`charts${items.length % 3 === 0 ? ' three' : ''}`}>
+                  {items.map((item) => {
+                    const series = dailySeries(entries, item.id, start, end);
+                    return (
+                      <ItemChart
+                        key={item.id}
+                        item={item}
+                        series={series}
+                        rolling={showAvg ? rollingAverage(series, 7) : null}
+                        markers={markers}
+                        height={170}
+                      />
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
         </>
       )}
 

@@ -1,4 +1,4 @@
-import { COPING_ITEM, SCORED_ITEMS } from '../../config';
+import { BINARY_ITEMS, SCORED_ITEMS } from '../../config';
 import type { Entry } from '../../data/types';
 import { formatDate, formatTimestamp } from '../../lib/dates';
 import { Icon } from '../Icon';
@@ -21,9 +21,11 @@ export function EntryCard({ entry, highlight = true }: { entry: Entry; highlight
               {i.label} <b>{entry.scores[i.id]}</b>
             </span>
           ))}
-          <span>
-            {COPING_ITEM.label} <b>{entry.copingSkill ? 'yes' : 'no'}</b>
-          </span>
+          {BINARY_ITEMS.map((b) => (
+            <span key={b.id}>
+              {b.label} <b>{entry.answers[b.id] ? 'yes' : 'no'}</b>
+            </span>
+          ))}
           {entry.flagged && (
             <span className="flag-tag">
               <Icon name="flag" size={15} /> Flagged phrase

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { KEY_ALPHABET, KEY_LENGTH } from '../src/config';
 import { formatKeyCode, generateKeyCode, maskRecordId, normalizeKeyInput } from '../src/lib/keys';
-import { at, freshStore, unredeemedKey } from './helpers';
+import { at, freshStore, input, unredeemedKey } from './helpers';
 
 describe('key generation', () => {
   it('produces 16 characters from the unambiguous alphabet', () => {
@@ -79,8 +79,8 @@ describe('revoke and reissue', () => {
     const { providerCode } = store.getPractice();
     const key = unredeemedKey(store);
     store.redeemKey(providerCode, key.code, at(2026, 12, 1));
-    store.saveTodayEntry(key.recordId, { scores: { mood: 4, stress: 6, sleepQuality: 5, hoursSlept: 6.5 }, copingSkill: false, narrative: 'Day one.' }, at(2026, 12, 1, 20));
-    store.saveTodayEntry(key.recordId, { scores: { mood: 6, stress: 4, sleepQuality: 7, hoursSlept: 8 }, copingSkill: true, narrative: 'Day two.' }, at(2026, 12, 2, 20));
+    store.saveTodayEntry(key.recordId, input('Day one.', { depressedMood: 3 }), at(2026, 12, 1, 20));
+    store.saveTodayEntry(key.recordId, input('Day two.', { depressedMood: 1 }), at(2026, 12, 2, 20));
 
     const newKey = store.reissueKey(key.recordId, at(2026, 12, 3, 9));
     expect(newKey.recordId).toBe(key.recordId);

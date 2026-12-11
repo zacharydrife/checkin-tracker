@@ -1,5 +1,5 @@
 // Fictional demo data, generated from a fixed seed so every reset is identical.
-import { DEMO_SEED, SCALE_VERSION } from '../config';
+import { DEMO_SEED, SCALE_VERSION, SCORED_ITEMS, type ScoredItemId } from '../config';
 import { containsCrisisPhrase } from '../lib/crisis';
 import { addDays, parseDateKey, toDateKey } from '../lib/dates';
 import { generateKeyCode } from '../lib/keys';
@@ -43,7 +43,10 @@ const FLAGGED_NARRATIVE =
 interface RecordPlan {
   days: number;
   completion: number;
-  base: { mood: number; stress: number; sleepQuality: number; hoursSlept: number };
+  /** Typical 0-4 rating per item for this fictional record (hours for hoursSlept). */
+  base: Partial<Record<ScoredItemId, number>> & { hoursSlept: number };
+  /** Chance of a yes on the substance-use item on any given day. */
+  substance: number;
   flaggedDaysAgo?: number;
   reissueDaysAgo?: number;
   /** Seeded "Session" markers every N days, counting back from today. */
@@ -51,9 +54,28 @@ interface RecordPlan {
 }
 
 const PLANS: RecordPlan[] = [
-  { days: 90, completion: 0.85, base: { mood: 6, stress: 5, sleepQuality: 6, hoursSlept: 7 }, sessionEveryDays: 14 },
-  { days: 60, completion: 0.5, base: { mood: 5, stress: 6, sleepQuality: 5, hoursSlept: 6.5 }, reissueDaysAgo: 20 },
-  { days: 30, completion: 0.9, base: { mood: 5, stress: 6, sleepQuality: 5, hoursSlept: 6 }, flaggedDaysAgo: 12, sessionEveryDays: 7 },
+  {
+    days: 90,
+    completion: 0.85,
+    base: { depressedMood: 1.2, anhedonia: 1, anxious: 2, worry: 2.2, irritable: 1, lowEnergy: 1.5, highEnergy: 0.3, appetite: 0.8, concentration: 1.5, sleepProblems: 1.5, hoursSlept: 7 },
+    substance: 0.08,
+    sessionEveryDays: 14,
+  },
+  {
+    days: 60,
+    completion: 0.5,
+    base: { depressedMood: 1, anhedonia: 0.8, anxious: 1.2, worry: 1, irritable: 1.8, lowEnergy: 1, highEnergy: 1.2, appetite: 0.8, concentration: 1.6, sleepProblems: 1.8, hoursSlept: 6.5 },
+    substance: 0.3,
+    reissueDaysAgo: 20,
+  },
+  {
+    days: 30,
+    completion: 0.9,
+    base: { depressedMood: 2.2, anhedonia: 2, anxious: 1.5, worry: 1.5, irritable: 1.2, lowEnergy: 2.3, highEnergy: 0.2, appetite: 1.8, concentration: 2, sleepProblems: 2.2, hoursSlept: 6 },
+    substance: 0.1,
+    flaggedDaysAgo: 12,
+    sessionEveryDays: 7,
+  },
 ];
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -122,18 +144,20 @@ export function buildSeedState(now: Date = new Date(), seed: number = DEMO_SEED)
     }
 
     const flaggedDate = plan.flaggedDaysAgo !== undefined ? addDays(today, -plan.flaggedDaysAgo) : null;
-    const level = { ...plan.base };
+    const level: Record<ScoredItemId, number> = Object.fromEntries(
+      SCORED_ITEMS.map((i) => [i.id, plan.base[i.id] ?? 1]),
+    ) as Record<ScoredItemId, number>;
     for (let i = 0; i < plan.days; i++) {
       const date = addDays(start, i);
-      // Values drift a little day to day; they are random, not a storyline.
-      level.mood = clamp(level.mood + (rand() - 0.5) * 1.4, 2, 9);
-      level.stress = clamp(level.stress + (rand() - 0.5) * 1.4, 2, 9);
-      level.sleepQuality = clamp(level.sleepQuality + (rand() - 0.5) * 1.4, 2, 9);
-      level.hoursSlept = clamp(level.hoursSlept + (rand() - 0.5) * 1.2, 4, 9.5);
+      // Values drift a little day to day around the record's baseline; random, not a storyline.
+      for (const item of SCORED_ITEMS) {
+        const base = plan.base[item.id] ?? 1;
+        const pull = (base - level[item.id]) * 0.15;
+        level[item.id] = clamp(level[item.id] + pull + (rand() - 0.5) * (item.severity ? 0.9 : 1.2), item.min, item.max);
+      }
       const answered = rand() < plan.completion;
       if (!answered && date !== flaggedDate) continue;
 
-      const jitter = () => Math.round((rand() - 0.5) * 2);
       const narrative =
         date === flaggedDate ? FLAGGED_NARRATIVE : rand() < 0.7 ? NARRATIVES[randInt(NARRATIVES.length)] : '';
       const createdAt = stamp(date);
@@ -144,13 +168,15 @@ export function buildSeedState(now: Date = new Date(), seed: number = DEMO_SEED)
         createdAt,
         updatedAt: createdAt,
         scaleVersion: SCALE_VERSION,
-        scores: {
-          mood: clamp(Math.round(level.mood) + jitter(), 1, 10),
-          stress: clamp(Math.round(level.stress) + jitter(), 1, 10),
-          sleepQuality: clamp(Math.round(level.sleepQuality) + jitter(), 1, 10),
-          hoursSlept: clamp(Math.round(level.hoursSlept * 2) / 2, 0, 14),
-        },
-        copingSkill: rand() < 0.55,
+        scores: Object.fromEntries(
+          SCORED_ITEMS.map((item) => [
+            item.id,
+            item.severity
+              ? clamp(Math.round(level[item.id] + (rand() - 0.5) * 1.2), item.min, item.max)
+              : clamp(Math.round(level[item.id] * 2) / 2, item.min, item.max),
+          ]),
+        ) as Record<ScoredItemId, number>,
+        answers: { substanceUse: rand() < plan.substance, copingSkill: rand() < 0.55 },
         narrative,
         flagged: containsCrisisPhrase(narrative),
       });
